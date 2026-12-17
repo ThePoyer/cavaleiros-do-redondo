@@ -1,0 +1,93 @@
+.quadro {
+  padding: 16px;
+  background: var(--chapa);
+  border-block: 1px solid var(--rebite-2);
+  // Do tamanho do resultado desde o começo: a janela não pula quando o preço chega.
+  min-height: 178px;
+}
+
+h2 {
+  font-size: 17px;
+  color: var(--marfim-2);
+}
+
+.preco {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 4px;
+  min-height: 52px;
+  font-family: var(--fonte-titulo);
+  font-feature-settings: 'lnum';
+  color: var(--marfim);
+  strong {
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .moeda {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .equivale {
+    margin-left: auto;
+    font-family: var(--fonte-corpo);
+    font-size: 13.5px;
+    color: var(--malha);
+  }
+}
+.espera {
+  font-size: 22px;
+  color: var(--malha);
+}
+
+.outros {
+  display: flex;
+  gap: 24px;
+  margin: 8px 0 0;
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+  dt {
+    color: var(--malha);
+  }
+  dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.texto {
+  margin-top: 12px;
+  color: var(--malha);
+  text-wrap: pretty;
+  & + .texto {
+    margin-top: 4px;
+  }
+  &.duvida {
+    color: var(--espera);
+  }
+}
+
+.btn {
+  margin-top: 12px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// Mudou um filtro depois da busca: o número ainda é da busca anterior.
+.velho .preco,
+.velho .outros {
+  opacity: 0.45;
+}

@@ -1,0 +1,60 @@
+<section class="quadro" [class.velho]="state.dirty() && rec()" aria-live="polite">
+  @if (svc.error(); as erro) {
+    <h2>{{ svc.errorCode() === 'penalty' ? 'O site pediu uma pausa' : 'Não consegui ver o mercado' }}</h2>
+    <p class="texto">{{ erro }}</p>
+    <div class="acoes">
+      @if (svc.errorCode() === 'blocked') {
+        <button class="btn primary small" (click)="state.openCheck()">Abrir a verificação</button>
+      }
+      @if (svc.errorCode() !== 'penalty') {
+        <button class="btn small" (click)="state.search(true)">Tentar de novo</button>
+      }
+      @if (svc.tradeUrl()) {
+        <button class="btn small" (click)="state.openTrade()">Ver no site</button>
+      }
+    </div>
+  } @else if (carregando()) {
+    <h2>Anuncie por</h2>
+    <p class="preco espera" role="status">Olhando o mercado…</p>
+    <p class="texto">&nbsp;</p>
+  } @else if (rec(); as r) {
+    <h2>{{ r.quaseNada ? 'Quase sem valor' : 'Anuncie por' }}</h2>
+    <p class="preco">
+      <strong>{{ svc.num(r.recomendado.n) }}</strong>
+      @if (imagem(r.recomendado); as src) {
+        <img [src]="src" alt="" width="36" height="36" />
+      }
+      <span class="moeda">{{ nome[r.recomendado.moeda] }}</span>
+      @if (equivale(); as e) {
+        <span class="equivale">{{ e }}</span>
+      }
+    </p>
+
+    <dl class="outros">
+      <div>
+        <dt>Para vender logo</dt>
+        <dd>{{ svc.num(r.rapida.n) }} {{ nome[r.rapida.moeda] }}</dd>
+      </div>
+      <div>
+        <dt>Com paciência</dt>
+        <dd>{{ svc.num(r.paciencia.n) }} {{ nome[r.paciencia.moeda] }}</dd>
+      </div>
+    </dl>
+
+    <p class="texto" [class.duvida]="r.confianca === 'baixa'">{{ base() }}</p>
+    @for (a of avisos(); track a) {
+      <p class="texto duvida">{{ a }}</p>
+    }
+    @if (r.confianca === 'baixa' && modSolto()) {
+      <button class="btn small" (click)="soltar()" [disabled]="svc.busy()">Comparar sem “{{ modSolto() }}”</button>
+    }
+  } @else if (ninguem()) {
+    <h2>Ninguém vende um igual agora</h2>
+    @if (modSolto()) {
+      <p class="texto">Solte um mod para comparar com itens parecidos. O que menos pesa no preço é este:</p>
+      <button class="btn primary small" (click)="soltar()">Comparar sem “{{ modSolto() }}”</button>
+    } @else {
+      <p class="texto">Desmarque um mod na lista ou baixe o mínimo dele para achar itens parecidos.</p>
+    }
+  }
+</section>

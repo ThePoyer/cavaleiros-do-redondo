@@ -1,0 +1,106 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  // À direita ficam os botões da janela, desenhados pelo Windows.
+  padding: 0 150px 0 14px;
+  border-bottom: 1px solid var(--rebite-2);
+  -webkit-app-region: drag;
+}
+
+.nome {
+  margin-left: 10px;
+  font-family: var(--fonte-titulo);
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+nav {
+  display: flex;
+  align-self: stretch;
+  margin-left: 32px;
+  -webkit-app-region: no-drag;
+  a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    border-bottom: 2px solid transparent;
+    color: var(--malha);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 150ms ease;
+    &:hover {
+      color: var(--marfim);
+    }
+    &.on {
+      color: var(--marfim);
+      border-bottom-color: var(--celeste);
+    }
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+}
+
+.novos {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--celeste);
+  color: var(--sobre-celeste);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.teclas {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 0 auto;
+  color: var(--malha);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  div {
+    display: flex;
+    gap: 5px;
+  }
+  dt {
+    font-weight: 600;
+    color: var(--marfim-2);
+  }
+  dd {
+    margin: 0;
+  }
+}
+
+.faixa {
+  flex: none;
+  padding: 8px 20px;
+  background: color-mix(in srgb, var(--espera) 14%, var(--elmo));
+  border-bottom: 1px solid color-mix(in srgb, var(--espera) 35%, var(--rebite-2));
+  a {
+    color: var(--celeste-claro);
+    margin-left: 6px;
+  }
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 1000px) {
+  .teclas {
+    display: none;
+  }
+}

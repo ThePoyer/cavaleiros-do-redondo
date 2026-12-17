@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+
+.janela {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--altura-max, 1060px);
+  background: var(--elmo);
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-janela);
+  overflow: hidden;
+}
+
+.aviso {
+  padding: 12px 16px;
+  width: fit-content;
+  max-width: 340px;
+  color: var(--marfim-2);
+  b {
+    color: var(--marfim);
+    font-weight: 600;
+  }
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 8px 12px 16px;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+  h1 {
+    font-size: 19px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  p {
+    margin-top: 2px;
+    color: var(--malha);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.nivel {
+  margin-left: 8px;
+}
+
+.icon-btn {
+  flex: none;
+  &.on {
+    color: var(--celeste);
+    background: var(--celeste-fundo);
+  }
+}
+
+.r-rare {
+  color: var(--raro);
+}
+.r-magic {
+  color: var(--magico);
+}
+.r-unique {
+  color: var(--unico);
+}
+
+.corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+.problema {
+  padding: 16px;
+  color: var(--marfim);
+  &.quieto {
+    color: var(--malha);
+  }
+}

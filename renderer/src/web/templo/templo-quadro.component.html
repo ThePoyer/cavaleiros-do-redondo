@@ -1,0 +1,102 @@
+@if (leitura(); as l) {
+  <div class="quadro">
+    @if (!l.aberto) {
+      <h1>{{ l.semFoto ? 'Não consegui ver a tela' : 'Não achei o templo na tela' }}</h1>
+      <p class="diz">{{ l.semFoto ? 'O jogo precisa estar em janela sem borda.' : 'Abra o Temple Console, tire o mouse de cima e aperte de novo.' }}</p>
+    } @else {
+      <h1>{{ jogadas().length ? 'Coloque nesta ordem' : l.cartas.length ? 'Nada a colocar agora' : 'Nenhuma carta na mão' }}</h1>
+      @if (l.duvidas) {
+        <p class="aviso">Não reconheci {{ l.duvidas === 1 ? 'um desenho' : l.duvidas + ' desenhos' }} (com ?). Confira antes de colocar.</p>
+      }
+      @if (jogadas().length) {
+        <p class="diz">Colocou uma carta? Aperte a tecla de novo. Esc fecha.</p>
+      }
+      <ol class="jogadas">
+        @for (c of jogadas(); track c.n) {
+          <li>
+            <strong class="ordem">{{ c.n }}</strong>
+            @if (c.tipo === 'path') {
+              <svg class="path" viewBox="-14 -14 28 28" width="34" height="34" aria-hidden="true">
+                @for (p of c.pontas; track $index) {
+                  <line class="corredor" x1="0" y1="0" [attr.x2]="p[0] * 11" [attr.y2]="p[1] * 9" />
+                }
+              </svg>
+            } @else {
+              <img [src]="'templo/' + c.sala + '.webp'" alt="" width="34" height="34" />
+            }
+            <span><b>{{ c.nome }}</b><small>{{ c.diz }}</small></span>
+          </li>
+        }
+      </ol>
+      @if (pelasVerdes()) {
+        <p class="diz">{{ pelasVerdes() }}: usei as casas verdes do jogo.</p>
+      }
+
+      <svg class="mapa" viewBox="0 0 300 260" role="img" [attr.aria-label]="l.salas + ' salas no templo'">
+        @for (c of casas(); track c.c + '-' + c.l) {
+          <polygon [attr.points]="losango(c)" [class]="'casa ' + c.tipo" [class.verde]="c.verde" />
+        }
+        @for (c of casas(); track c.c + '-' + c.l) {
+          @for (p of c.pontas; track $index) {
+            <line class="corredor" [class.energia]="c.energia" [attr.x1]="c.x" [attr.y1]="c.y" [attr.x2]="c.x + p.x" [attr.y2]="c.y + p.y" />
+          }
+        }
+        @for (c of casas(); track c.c + '-' + c.l) {
+          @if (c.sala) {
+            <image [attr.href]="'templo/' + c.sala + '.webp'" [attr.x]="c.x - 11" [attr.y]="c.y - 11" width="22" height="22" />
+          }
+          @if (c.tipo === 'duvida') {
+            <text class="interrogacao" [attr.x]="c.x + 9" [attr.y]="c.y - 4">?</text>
+          }
+        }
+        @for (j of jogadas(); track j.n) {
+          <circle class="disco" [attr.cx]="j.x" [attr.cy]="j.y" r="10" />
+          <text class="numero" [attr.x]="j.x" [attr.y]="j.y + 4.5">{{ j.n }}</text>
+        }
+      </svg>
+
+      @if (sobras().length) {
+        <h2>Deixe de fora ({{ sobras().length }})</h2>
+        <ul>
+          @for (c of sobras(); track $index) {
+            <li [class.ruim]="c.tipo === 'duvida'">
+              @if (c.tipo === 'path') {
+                <svg class="path" viewBox="-14 -14 28 28" width="34" height="34" aria-hidden="true">
+                  @for (p of c.pontas; track $index) {
+                    <line class="corredor" x1="0" y1="0" [attr.x2]="p[0] * 11" [attr.y2]="p[1] * 9" />
+                  }
+                </svg>
+              } @else {
+                <img [src]="'templo/' + c.sala + '.webp'" alt="" width="34" height="34" />
+              }
+              <span><b>{{ c.nome }}{{ c.tipo === 'duvida' ? '?' : '' }}</b><small>{{ c.diz }}</small></span>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (l.medalhoes.length) {
+        <h2>Medalhões ({{ l.medalhoes.length }} de 6)</h2>
+        <ul>
+          @for (m of medalhoes(); track $index) {
+            <li [class.ruim]="m.duvida">
+              @if (m.icone) {
+                <img [src]="'templo/' + m.icone + '.webp'" alt="" width="34" height="34" />
+              } @else {
+                <span class="sem">?</span>
+              }
+              <span><b>{{ m.nome }}</b><small>{{ m.faz }}</small></span>
+              @if (m.n > 1) {
+                <strong>{{ m.n }}</strong>
+              }
+            </li>
+          }
+        </ul>
+        <p class="diz">O guia ainda não usa medalhão.</p>
+      }
+      @if (l.guia; as g) {
+        <p class="rodape">A ordem é estimativa, com preços de {{ g.precos }}.</p>
+      }
+    }
+  </div>
+}

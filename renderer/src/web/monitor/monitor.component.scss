@@ -1,0 +1,354 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.pagina {
+  display: grid;
+  grid-template-columns: 324px minmax(0, 1fr);
+  height: 100%;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 28px;
+  border-right: 1px solid var(--rebite-2);
+  overflow-y: auto;
+}
+
+.estado {
+  h1 {
+    font-size: 24px;
+  }
+  p {
+    margin-top: 4px;
+    color: var(--malha);
+    text-wrap: pretty;
+  }
+}
+.tom-espera {
+  color: var(--espera);
+}
+.tom-erro {
+  color: var(--erro);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.origem {
+  font-size: var(--fs-sm);
+  color: var(--malha);
+}
+
+// Sem nenhuma busca, a mesa fica no meio da janela, com o convite do lado.
+.vazia {
+  display: block;
+  aside {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 380px);
+    gap: 16px 48px;
+    place-content: center;
+    height: 100%;
+    padding-bottom: 10vh;
+    border: 0;
+    app-tavola {
+      grid-row: 1 / 3;
+    }
+    .estado {
+      align-self: end;
+      h1 {
+        font-size: 30px;
+      }
+      p {
+        margin-top: 8px;
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+.listas {
+  overflow-y: auto;
+  padding: 24px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  scrollbar-gutter: stable;
+}
+
+.topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.nada {
+  margin-top: 8px;
+  color: var(--malha);
+}
+
+.item {
+  min-width: 0;
+  flex: 1;
+}
+.meta,
+.porque,
+.mods {
+  font-size: var(--fs-sm);
+  color: var(--malha);
+}
+.mods {
+  color: var(--marfim-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.botoes {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.achados li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rebite-2);
+  img,
+  .sem-icone {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+  strong {
+    flex: none;
+    font-family: var(--fonte-titulo);
+    font-feature-settings: 'lnum';
+    font-size: 21px;
+    font-weight: 600;
+  }
+  .item p:first-child span {
+    margin-left: 4px;
+    color: var(--malha);
+  }
+  .botoes {
+    gap: 4px;
+  }
+  // Chegou enquanto ele estava fora desta tela.
+  &.novo img {
+    outline: 2px solid var(--celeste);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  &.fora {
+    img {
+      opacity: 0.4;
+    }
+    b,
+    strong,
+    .mods {
+      color: var(--malha);
+    }
+    strong {
+      text-decoration: line-through;
+      text-decoration-thickness: 1px;
+    }
+  }
+}
+
+.r-rare {
+  color: var(--raro);
+}
+.r-magic {
+  color: var(--magico);
+}
+.r-unique {
+  color: var(--unico);
+}
+
+// Só a linha de cada busca: a lista de atributos dentro dela tem o próprio estilo.
+.buscas > li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  margin: 0 -12px;
+  border-radius: var(--raio-card);
+  border: 1px solid transparent;
+  & + li {
+    border-top-color: var(--rebite-2);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  &.escolhida {
+    border-color: var(--celeste);
+    border-radius: var(--raio-card);
+    background: var(--chapa);
+  }
+  &.desligada .item {
+    opacity: 0.55;
+  }
+  .ruim {
+    color: var(--erro);
+  }
+}
+
+.buscas .item {
+  min-width: 0;
+}
+
+// Um atributo por linha, inteiro: conferir vale mais que economizar altura (pedido dele em 16/12).
+.buscas .filtros {
+  margin: 4px 0;
+  padding-left: 16px;
+  list-style: disc;
+  color: var(--marfim-2);
+  font-size: var(--fs-sm);
+  li::marker {
+    color: var(--malha);
+  }
+}
+
+.teto {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  label {
+    color: var(--malha);
+  }
+  input {
+    width: 68px;
+    height: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  app-select {
+    width: 104px;
+  }
+}
+
+.icon-btn.on {
+  color: var(--celeste);
+  background: var(--celeste-fundo);
+}
+
+// --- caixa de colar ---
+
+dialog {
+  width: min(560px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-janela);
+  background: var(--chapa);
+  color: var(--marfim);
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: rgb(8 10 12 / 62%);
+  }
+}
+
+.caixa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 24px;
+  > label {
+    color: var(--marfim-2);
+  }
+  textarea {
+    width: 100%;
+    resize: vertical;
+    font-family: Consolas, 'Cascadia Mono', monospace;
+    font-size: 13px;
+    word-break: break-all;
+  }
+}
+
+.erro {
+  color: var(--erro);
+}
+
+.previa {
+  margin: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--rebite-2);
+  border-radius: var(--raio-controle);
+  background: var(--elmo);
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+    & + li {
+      border-top: 1px solid var(--rebite-2);
+    }
+    > input {
+      flex: 1;
+      min-width: 0;
+    }
+    strong {
+      flex: none;
+      font-weight: 600;
+    }
+  }
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  input {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--celeste);
+  }
+}
+
+.fim {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 1040px) {
+  .teto label {
+    display: none;
+  }
+}

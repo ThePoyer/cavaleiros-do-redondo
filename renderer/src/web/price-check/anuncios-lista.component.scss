@@ -1,0 +1,102 @@
+section {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--rebite-2);
+}
+
+.topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  h2 {
+    font-size: 16px;
+  }
+}
+
+.escolhas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+ol {
+  list-style: none;
+  margin: 8px -8px 0;
+  padding: 0;
+  &.velho {
+    opacity: 0.45;
+  }
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr) 52px 78px;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: var(--raio-controle);
+  font-variant-numeric: tabular-nums;
+  &:hover {
+    background: var(--chapa);
+  }
+  &.fora {
+    color: var(--malha);
+    text-decoration: line-through;
+  }
+}
+
+.preco {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  b {
+    font-weight: 600;
+    font-size: 15px;
+    min-width: 2.2ch;
+    text-align: right;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.extra,
+.ilvl,
+time {
+  color: var(--malha);
+  white-space: nowrap;
+}
+time {
+  text-align: right;
+}
+
+.vagas li {
+  min-height: 28px;
+  &::before {
+    content: '';
+    height: 10px;
+    border-radius: 2px;
+    background: var(--chapa-2);
+    grid-column: 1 / 2;
+  }
+  &::after {
+    content: '';
+    height: 10px;
+    border-radius: 2px;
+    background: var(--chapa);
+    grid-column: 4 / 5;
+  }
+}
+
+.mais {
+  margin-top: 8px;
+}
+
+.nota {
+  margin-top: 8px;
+  color: var(--malha);
+}

@@ -1,0 +1,38 @@
+<header>
+  <app-tavola [buscas]="monitor.resumo()?.buscas ?? []" [agora]="monitor.agora()" [tamanho]="26" [parada]="monitor.resumo()?.estado !== 'procurando'" aria-hidden="true" />
+  <span class="nome">Cavaleiros do Redondo</span>
+  <nav aria-label="Páginas">
+    <a routerLink="/monitor" routerLinkActive="on" ariaCurrentWhenActive="page">
+      Monitor
+      @if (monitor.porVer(); as n) {
+        <span class="novos" [attr.aria-label]="n + ' achados novos'">{{ n }}</span>
+      }
+    </a>
+    <a routerLink="/regex" routerLinkActive="on" ariaCurrentWhenActive="page">Regex</a>
+    <a routerLink="/ajustes" routerLinkActive="on" ariaCurrentWhenActive="page">Ajustes</a>
+  </nav>
+  <dl class="teclas" aria-label="Teclas no jogo">
+    @for (t of [teclas().hotkeys.priceCheck, teclas().hotkeys.regexMenu, teclas().hotkeys.templo, teclas().hotkeys.openApp]; track $index) {
+      @if (t) {
+        <div>
+          <dt>{{ t }}</dt>
+          <dd>{{ ['preço', 'regex', 'templo', 'esta janela'][$index] }}</dd>
+        </div>
+      }
+    }
+  </dl>
+</header>
+
+@if (ambiente.env()?.gameElevated) {
+  <p class="faixa" role="alert">O jogo está rodando como administrador, então o Windows não me entrega as teclas. Abra o Cavaleiros do Redondo como administrador também.</p>
+} @else if (conflito(); as c) {
+  <p class="faixa" role="alert">{{ c }} <a routerLink="/ajustes">Trocar a tecla</a></p>
+}
+
+<main>
+  <router-outlet />
+</main>
+
+@if (monitor.aviso(); as a) {
+  <div class="toast" role="status">{{ a }}</div>
+}

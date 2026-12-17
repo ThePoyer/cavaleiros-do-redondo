@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  --skull: var(--celeste);
+  --star: #f1c453;
+}
+
+.page {
+  padding: 16px var(--page-x) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toast {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border: 1px solid var(--copper-dim);
+  border-radius: var(--raio-controle);
+  background: var(--elmo);
+  color: var(--copper-2);
+}

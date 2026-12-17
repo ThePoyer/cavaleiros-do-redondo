@@ -1,0 +1,17 @@
+// O resto vem do quadro de preço e da lista de anúncios: esta folha só acerta as diferenças.
+section.quadro {
+  border-top: 1px solid var(--rebite-2);
+  min-height: 150px;
+}
+
+.moedas {
+  display: flex;
+  gap: 8px;
+  .btn {
+    margin-top: 8px;
+    &.on {
+      border-color: var(--celeste);
+      color: var(--celeste-claro);
+    }
+  }
+}

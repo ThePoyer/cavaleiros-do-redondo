@@ -1,0 +1,57 @@
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 16px;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rotulo {
+  color: var(--malha);
+}
+.fixo {
+  font-weight: 500;
+}
+
+.escolha {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-controle);
+  background: none;
+  cursor: pointer;
+  &:hover {
+    background: var(--chapa-2);
+  }
+  &.on {
+    border-color: var(--celeste-borda);
+    color: var(--celeste-claro);
+  }
+}
+
+.numero {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--malha);
+  cursor: pointer;
+  &.on {
+    color: var(--marfim);
+  }
+  input[type='checkbox'] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--celeste);
+  }
+}
+
+.nota {
+  color: var(--malha);
+}

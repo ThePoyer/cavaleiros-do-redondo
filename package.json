@@ -1,0 +1,101 @@
+{
+  "name": "cavaleiros-do-redondo",
+  "productName": "Cavaleiros do Redondo",
+  "version": "0.1.0",
+  "description": "Overlay de Path of Exile 2: preço de venda recomendado, regex e monitor de mercado",
+  "private": true,
+  "license": "MIT",
+  "author": "Cavaleiros do Redondo",
+  "main": "main/src/main.cjs",
+  "scripts": {
+    "ng": "ng",
+    "test": "node scripts/run-tests.mjs",
+    "build": "ng build",
+    "check:ipc": "node scripts/check-ipc.mjs",
+    "app": "node scripts/abrir.mjs",
+    "app:novo": "npm run build && node scripts/abrir.mjs",
+    "dist": "npm run build && electron-builder --win --dir",
+    "test:clipboard-restore": "node --no-warnings scripts/test-clipboard-restore.mjs",
+    "test:codigo": "node --no-warnings scripts/test-codigo.mjs",
+    "test:config": "node --no-warnings scripts/test-config.mjs",
+    "test:drop-focusable": "node --no-warnings scripts/test-drop-focusable.mjs",
+    "test:hotkey-swap": "node --no-warnings scripts/test-hotkey-swap.mjs",
+    "test:item-copy": "node --no-warnings scripts/test-item-copy.mjs",
+    "test:item-parser": "node --no-warnings scripts/test-item-parser.mjs",
+    "test:mod-regex": "node --no-warnings scripts/test-mod-regex.mjs",
+    "test:mouse-perto": "node --no-warnings scripts/test-mouse-perto.mjs",
+    "test:templo": "node --no-warnings scripts/test-templo.mjs",
+    "test:templo-regras": "node --no-warnings scripts/test-templo-regras.mjs",
+    "test:monitor": "node --no-warnings scripts/test-monitor.mjs",
+    "test:one-press": "node --no-warnings scripts/test-one-press.mjs",
+    "test:price-filters": "node --no-warnings scripts/test-price-filters.mjs",
+    "test:rate-gate": "node --no-warnings scripts/test-rate-gate.mjs",
+    "test:recomendado": "node --no-warnings scripts/test-recomendado.mjs",
+    "test:regex-library": "node --no-warnings scripts/test-regex-library.mjs",
+    "test:security": "node --no-warnings scripts/test-security.mjs",
+    "test:stat-match": "node --no-warnings scripts/test-stat-match.mjs",
+    "test:trade-query": "node --no-warnings scripts/test-trade-query.mjs",
+    "test:vendor-classes": "node --no-warnings scripts/test-vendor-classes.mjs",
+    "test:importancia": "node --no-warnings scripts/test-importancia.mjs",
+    "test:adicionar": "node --no-warnings scripts/test-adicionar.mjs"
+  },
+  "dependencies": {
+    "koffi": "^3.3.8"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@fontsource/fira-sans-condensed": "^5.3.1",
+    "@fontsource/grenze": "^5.3.1",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "knip": "^6.51.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "typescript": "~6.0.2"
+  },
+  "build": {
+    "appId": "br.cavaleirosdoredondo.app",
+    "productName": "Cavaleiros do Redondo",
+    "copyright": "MIT",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main/src/**",
+      "dist/cavaleiros-do-redondo/browser/**",
+      "package.json",
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**",
+      "node_modules/@koromix/**"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "npmRebuild": false
+  }
+}

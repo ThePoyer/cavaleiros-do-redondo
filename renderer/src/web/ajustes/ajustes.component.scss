@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.pagina {
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px 28px 40px;
+}
+
+.coluna {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 56px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rebite-2);
+  > div:first-child,
+  > span:first-child:not(.junto) {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  > app-select {
+    width: 290px;
+  }
+  > input[type='text'] {
+    width: 200px;
+  }
+}
+label.linha {
+  cursor: pointer;
+}
+
+.diz {
+  font-size: var(--fs-sm);
+  color: var(--malha);
+  text-wrap: pretty;
+}
+.ruim {
+  font-size: var(--fs-sm);
+  color: var(--erro);
+}
+
+.junto {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  input[type='range'] {
+    width: 180px;
+  }
+  output {
+    min-width: 42px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sobre p {
+  margin-top: 8px;
+  color: var(--marfim-2);
+  max-width: 65ch;
+}

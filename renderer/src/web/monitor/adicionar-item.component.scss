@@ -1,0 +1,180 @@
+// Mesma caixa da importação de código (monitor.component.scss), um pouco mais larga: os mods são longos.
+dialog {
+  width: min(640px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-janela);
+  background: var(--chapa);
+  color: var(--marfim);
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: rgb(8 10 12 / 62%);
+  }
+}
+
+.caixa {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  h2 {
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+}
+
+.intro,
+.dica {
+  margin: 0;
+  color: var(--malha);
+  font-size: var(--fs-sm);
+}
+
+.intro {
+  margin-top: -8px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rotulo {
+  color: var(--marfim-2);
+  font-weight: 600;
+}
+
+.escolhido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-controle);
+  background: var(--elmo);
+  small {
+    margin-left: 8px;
+    color: var(--malha);
+    font-size: var(--fs-sm);
+  }
+}
+
+.atributos {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rebite-2);
+  border-radius: var(--raio-controle);
+  background: var(--elmo);
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px 8px 12px;
+    & + li {
+      border-top: 1px solid var(--rebite-2);
+    }
+  }
+  .texto {
+    flex: 1;
+    min-width: 0;
+    small {
+      display: block;
+      color: var(--malha);
+      font-size: var(--fs-sm);
+      &.ruim {
+        color: var(--espera);
+      }
+    }
+  }
+  .min {
+    color: var(--malha);
+    font-size: var(--fs-sm);
+  }
+  input {
+    flex: none;
+    width: 72px;
+    height: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  // A caixa da moeda tem 36 px de altura: os campos da linha acompanham, para as bordas baterem.
+  input {
+    height: 36px;
+  }
+}
+
+.teto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  input {
+    width: 88px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  // O botão da moeda tem largura mínima de 160 px; menos que isso, ele vaza por cima do nome.
+  app-select {
+    width: 160px;
+  }
+}
+
+.estado {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--rebite-2);
+  border-radius: var(--raio-controle);
+  background: var(--elmo);
+  color: var(--marfim-2);
+  &.ruim {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--erro);
+    p {
+      margin: 0;
+    }
+  }
+}
+
+.nota {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--rebite-2);
+  border-radius: var(--raio-controle);
+  background: var(--elmo);
+  color: var(--marfim-2);
+  font-size: var(--fs-sm);
+}
+
+.erro {
+  margin: 0;
+  color: var(--erro);
+}
+
+.fim {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

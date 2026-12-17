@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "main/src/preload.cjs",
+    "scripts/*.mjs"
+  ],
+  "project": [
+    "main/src/**/*.cjs",
+    "renderer/src/**/*.ts",
+    "ipc/**/*.ts",
+    "scripts/**/*.mjs"
+  ],
+  "ignoreExportsUsedInFile": true
+}

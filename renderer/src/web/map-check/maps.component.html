@@ -1,0 +1,15 @@
+<div class="page">
+  <app-page-head [tabs]="views" [active]="state.view()" (select)="state.view.set($any($event))" />
+
+  @if (state.toast()) {
+    <div class="toast">{{ state.toast() }}</div>
+  }
+
+  @if (state.view() === 'criteria') {
+    <app-maps-criteria />
+  }
+
+  @if (state.view() === 'search') {
+    <app-maps-search />
+  }
+</div>

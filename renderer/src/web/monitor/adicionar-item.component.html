@@ -1,0 +1,86 @@
+<dialog #caixa aria-labelledby="t-adicionar">
+  <form class="caixa" (submit)="$event.preventDefault(); adicionar()">
+    <div class="topo">
+      <h2 id="t-adicionar">{{ editando() ? 'Editar busca' : 'Adicionar item' }}</h2>
+      <button type="button" class="icon-btn" (click)="fechar()" aria-label="Fechar"><app-icon name="fechar" [size]="17" /></button>
+    </div>
+    <p class="intro">A ronda procura no site de trade, só em Instant Buyout, e avisa quando aparece um dentro do preço.</p>
+
+    @if (carregando()) {
+      <p class="estado" role="status">Baixando a lista de itens e atributos do site de trade…</p>
+    } @else if (lendo()) {
+      <p class="estado" role="status">Abrindo a busca…</p>
+    } @else if (falhaCatalogo(); as f) {
+      <div class="estado ruim" role="alert">
+        <p>Não consegui baixar a lista de itens do site de trade. {{ f }}</p>
+        <button type="button" class="btn small" (click)="carregar()">Tentar de novo</button>
+      </div>
+    }
+
+    <div class="campo">
+      <span class="rotulo" id="r-item">Item</span>
+      @if (tipo(); as t) {
+        <div class="escolhido">
+          <span
+            ><b>{{ t.rotulo }}</b> <small>{{ t.detalhe }}</small></span
+          >
+          <button type="button" class="icon-btn" (click)="trocarTipo()" aria-label="Trocar o item"><app-icon name="fechar" [size]="15" /></button>
+        </div>
+      } @else {
+        <app-sugestao rotuloId="r-item" descricaoId="d-item" placeholder="Rattling Sceptre, Amulet, Bones of Ullr…" [desligado]="!catalogo()" [buscar]="buscarTipo" (escolher)="escolherTipo($event)" />
+        <p class="dica" id="d-item">Classe (qualquer base), base ou unique. Pode ficar em branco se os atributos bastarem.</p>
+      }
+    </div>
+
+    <div class="campo">
+      <span class="rotulo" id="r-atributos">Atributos</span>
+      @if (atributos().length) {
+        <ul class="atributos">
+          @for (a of atributos(); track a.chave) {
+            <li>
+              <span class="texto"
+                >{{ a.rotulo }}
+                @if (avisoDoMinimo(a); as ruim) {
+                  <small class="ruim" role="alert">{{ ruim }}</small>
+                } @else if (a.dica || a.detalhe) {
+                  <small>{{ a.dica || a.detalhe }}</small>
+                }
+              </span>
+              <label class="min" [attr.for]="'min-' + $index">mínimo</label>
+              <input [id]="'min-' + $index" type="text" inputmode="decimal" [value]="a.min ?? ''" (input)="mudarMin(a.chave, $any($event.target).value)" />
+              <button type="button" class="icon-btn" (click)="tirarAtributo(a.chave)" [attr.aria-label]="'Tirar ' + a.rotulo"><app-icon name="fechar" [size]="15" /></button>
+            </li>
+          }
+        </ul>
+      }
+      <app-sugestao rotuloId="r-atributos" descricaoId="d-atributos" placeholder="Minion Skills, Spirit, Lightning Resistance…" [desligado]="!catalogo()" [buscar]="buscarAtributo" (escolher)="escolherAtributo($event)" />
+      <p class="dica" id="d-atributos">Digite parte do mod e escolha. Mínimo em branco só exige que o mod exista.</p>
+    </div>
+
+    @if (aviso().length) {
+      <p class="nota">Esta busca também filtra por {{ aviso().join(', ') }}. Isso continua como está.</p>
+    }
+
+    <div class="linha">
+      <div class="campo">
+        <label class="rotulo" for="a-teto">Pagar até</label>
+        <div class="teto">
+          <input id="a-teto" type="text" inputmode="decimal" [value]="tetoTexto()" (input)="tetoTexto.set($any($event.target).value)" />
+          <app-select label="Moeda do preço máximo" [sort]="false" [options]="moedas" [value]="moeda()" (valueChange)="moeda.set($any($event))" />
+        </div>
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="a-nome">Nome na mesa</label>
+        <input id="a-nome" type="text" maxlength="80" placeholder="Sai do item e dos atributos" [value]="nome()" (input)="editarNome($any($event.target).value)" />
+      </div>
+    </div>
+
+    @if (erro(); as e) {
+      <p class="erro" role="alert">{{ e }}</p>
+    }
+    <div class="fim">
+      <button type="button" class="btn" (click)="fechar()">Cancelar</button>
+      <button type="submit" class="btn primary" [disabled]="enviando() || lendo()">{{ editando() ? 'Salvar' : 'Adicionar à mesa' }}</button>
+    </div>
+  </form>
+</dialog>

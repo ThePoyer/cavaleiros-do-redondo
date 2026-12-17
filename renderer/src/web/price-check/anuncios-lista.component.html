@@ -1,0 +1,58 @@
+<section>
+  <div class="topo">
+    <h2>À venda agora</h2>
+    @if (svc.tradeUrl()) {
+      <button class="link-btn" (click)="state.openTrade()">Ver no site</button>
+    }
+  </div>
+  @if (state.maisFiltros()) {
+    <div class="escolhas">
+      <app-select [compact]="true" label="Quem entra na lista" [sort]="false" [options]="venda" [value]="state.listing()" (valueChange)="trocarVenda($event)" />
+      <app-select [compact]="true" label="Data do anúncio" [sort]="false" [options]="datas" [value]="state.plan()?.filters?.listed ?? ''" (valueChange)="trocarData($event)" />
+    </div>
+  }
+  @if (linhas().length) {
+    <ol [class.velho]="state.dirty()">
+      @for (r of linhas(); track r.id) {
+        <li [class.fora]="r.gone || r.mine" (mouseenter)="espiar(r, $event)" (mouseleave)="espiar(null)">
+          <span class="preco">
+            <b>{{ svc.num(r.amount) }}</b>
+            @if (r.image) {
+              <img [src]="r.image" alt="" width="18" height="18" />
+            }
+            <span>{{ r.currencyText | game }}</span>
+          </span>
+          <span class="extra">
+            @if (r.mine) {
+              seu anúncio
+            } @else if (r.gone) {
+              já vendido
+            } @else if (svc.normalized(r); as igual) {
+              {{ igual }}
+            }
+          </span>
+          <span class="ilvl">
+            @if (temNivel() && r.ilvl) {
+              ilvl {{ r.ilvl }}
+            }
+          </span>
+          <time [title]="r.agoFull">{{ r.ago }}</time>
+        </li>
+      }
+    </ol>
+    @if (svc.temMais()) {
+      <button class="link-btn mais" (click)="svc.maisAnuncios()" [disabled]="svc.abrindoMais()">{{ svc.abrindoMais() ? 'Abrindo…' : 'Mostrar mais 10' }}</button>
+    }
+    @if (svc.simplified()) {
+      <p class="nota">A busca era grande demais para o site. Refiz sem separar mod normal de Fractured, Crafted e Desecrated.</p>
+    }
+  } @else if (esperando()) {
+    <ol class="vagas" aria-hidden="true">
+      @for (i of vagas; track i) {
+        <li></li>
+      }
+    </ol>
+  } @else if (svc.searched() && !svc.error()) {
+    <p class="nota">Nenhum anúncio com esses mods.</p>
+  }
+</section>

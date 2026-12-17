@@ -1,0 +1,146 @@
+:host {
+  display: inline-block;
+  max-width: 320px;
+}
+
+.quadro {
+  background: color-mix(in srgb, var(--elmo) 94%, transparent);
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-janela);
+  transition: opacity 650ms ease-in-out;
+  // Um vestígio, para ele saber que a ronda continua, sem tampar o que está embaixo.
+  &.apagado {
+    opacity: 0.1;
+  }
+  &.movendo {
+    border-color: var(--celeste);
+    cursor: grab;
+    .selo {
+      cursor: grab;
+    }
+  }
+}
+
+.selo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 8px;
+  border: 0;
+  border-radius: var(--raio-janela);
+  background: none;
+  text-align: left;
+  cursor: default;
+  &.tem {
+    cursor: pointer;
+    b {
+      color: var(--celeste-claro);
+    }
+  }
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  white-space: nowrap;
+  b {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  span {
+    font-size: 12.5px;
+    color: var(--malha);
+  }
+}
+.tom-espera {
+  color: var(--espera);
+}
+.tom-erro {
+  color: var(--erro);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  h1 {
+    flex: 1;
+    font-size: 18px;
+  }
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 318px;
+}
+
+li {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--rebite-2);
+}
+
+.linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+  .nome {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+  strong {
+    flex: none;
+    font-family: var(--fonte-titulo);
+    font-feature-settings: 'lnum';
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+  }
+}
+
+.r-rare {
+  color: var(--raro);
+}
+.r-magic {
+  color: var(--magico);
+}
+.r-unique {
+  color: var(--unico);
+}
+
+.mod {
+  color: var(--marfim-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  .btn {
+    flex: none;
+    transition: opacity 150ms ease;
+  }
+  span {
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--malha);
+  }
+}
+
+.mais {
+  padding: 0 12px 12px;
+}

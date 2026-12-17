@@ -1,0 +1,113 @@
+// Menu rápido do regex sobre o jogo.
+.menu {
+  padding: 8px;
+  background: var(--elmo);
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-janela);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 10px;
+  .t {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--fonte-titulo);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  kbd {
+    flex: none;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--malha);
+  }
+  app-icon {
+    display: none;
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: transparent;
+  color: var(--marfim);
+  cursor: pointer;
+  text-align: left;
+  font-size: 14.5px;
+  &.on {
+    background: var(--chapa-2);
+  }
+}
+
+.num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding-top: 1px;
+  border: 1px solid var(--rebite);
+  border-radius: var(--raio-controle);
+  color: var(--malha);
+  font-size: 13px;
+  font-weight: 600;
+  .on & {
+    background: var(--celeste);
+    border-color: var(--celeste);
+    color: var(--sobre-celeste);
+  }
+}
+
+.ic {
+  flex: none;
+  color: var(--malha);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  &.code {
+    font-family: Consolas, monospace;
+    font-size: 13px;
+  }
+}
+
+.right {
+  flex: none;
+  color: var(--malha);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 8px 4px;
+  color: var(--malha);
+  font-size: 12.5px;
+}
+
+.empty {
+  padding: 12px 8px;
+  color: var(--malha);
+}

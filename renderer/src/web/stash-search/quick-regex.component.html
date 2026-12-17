@@ -1,0 +1,27 @@
+<div class="menu">
+  <div class="head">
+    <span class="t">{{ sub() ? sub()!.name : 'Colar uma busca' }}</span>
+    @if (key()) {
+      <kbd>{{ key() }}</kbd>
+    }
+  </div>
+
+  <div class="rows">
+    @for (r of rows(); track r.id; let i = $index) {
+      <button class="row" [class.on]="sel() === i" (mouseenter)="sel.set(i)" (click)="choose(i)">
+        <span class="num">{{ i + 1 }}</span>
+        @if (!sub()) {
+          <app-icon [name]="icon(r.name)" [size]="17" [stroke]="1.8" class="ic" />
+        }
+        <span class="name" [class.code]="!!sub()">{{ sub() ? short(r.name) : r.name }}</span>
+        @if (!sub() && items()[i]?.variants?.length! > 1) {
+          <span class="right">›</span>
+        }
+      </button>
+    } @empty {
+      <div class="empty">Nenhuma busca marcada. Abra o app, na aba Regex, e clique na estrela das que você usa.</div>
+    }
+  </div>
+
+  <div class="foot"><span>O número escolhe e cola</span><span>Esc fecha</span></div>
+</div>

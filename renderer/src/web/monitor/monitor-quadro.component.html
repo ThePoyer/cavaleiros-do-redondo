@@ -1,0 +1,45 @@
+<div class="quadro" [class.movendo]="movendo()" [class.apagado]="apagado()" (mousedown)="arrastar($event)" (mouseenter)="mouse(true)" (mouseleave)="mouse(false)">
+  @if (cartao()) {
+    <header>
+      <app-tavola [buscas]="resumo()?.buscas ?? []" [atualId]="resumo()?.atualId ?? ''" [checando]="resumo()?.checando ?? false" [comAchado]="comAchado()" [agora]="agora()" [tamanho]="30" [parada]="parada()" />
+      <h1>{{ jaEstavam() ? (vivos().length > 1 ? vivos().length + ' já à venda' : 'Já à venda') : vivos().length > 1 ? vivos().length + ' achados' : 'Achado' }}</h1>
+      <button class="icon-btn" (click)="dispensarTodos()" title="Dispensar" aria-label="Dispensar"><app-icon name="fechar" [size]="15" /></button>
+    </header>
+    <ul>
+      @for (a of mostrados(); track a.chave) {
+        <li>
+          <div class="linha">
+            <span class="nome" [class]="'r-' + a.raridade.toLowerCase()">{{ a.nome || a.base }}</span>
+            <strong>{{ preco(a.preco) }}</strong>
+          </div>
+          @for (m of a.mods.slice(0, 4); track $index) {
+            <p class="mod">{{ m }}</p>
+          }
+          <div class="pe">
+            <button class="btn primary small" [disabled]="!armado()" (click)="abrirNoSite(a)">{{ a.exemplo ? 'Entendi' : 'Abrir no site' }}</button>
+            <span>{{ a.buscaNome }}<br />{{ a.baixou ? 'baixou de preço' : 'anunciado ' + quando(a) }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+    @if (escondidos() > 0) {
+      <button class="link-btn mais" (click)="verNoApp()">Ver os outros {{ escondidos() }} no app</button>
+    }
+  } @else {
+    <button class="selo" [class.tem]="vivos().length" (click)="reabrir()" [attr.tabindex]="vivos().length ? 0 : -1">
+      <app-tavola [buscas]="resumo()?.buscas ?? []" [atualId]="resumo()?.atualId ?? ''" [checando]="resumo()?.checando ?? false" [comAchado]="comAchado()" [agora]="agora()" [tamanho]="36" [parada]="parada()" />
+      <span class="texto" aria-live="polite">
+        @if (movendo()) {
+          <b>Arraste para onde quiser</b>
+          <span>Depois clique em Pronto no app</span>
+        } @else if (vivos().length) {
+          <b>{{ vivos().length === 1 ? '1 achado' : vivos().length + ' achados' }}</b>
+          <span>Clique para ver</span>
+        } @else {
+          <b [class]="'tom-' + frase().tom">{{ frase().titulo }}</b>
+          <span>{{ frase().detalhe }}</span>
+        }
+      </span>
+    </button>
+  }
+</div>

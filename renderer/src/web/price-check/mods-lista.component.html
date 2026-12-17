@@ -1,0 +1,50 @@
+@if (lista().length) {
+  <section>
+    <div class="topo">
+      <h2>Comparar por</h2>
+      <button class="link-btn" (click)="state.maisFiltros.set(!state.maisFiltros())" [attr.aria-expanded]="state.maisFiltros()">{{ state.maisFiltros() ? 'Menos filtros' : 'Mais filtros' }}</button>
+    </div>
+    <ul>
+      @for (s of mostrados(); track s.key + s.text) {
+        <li [class.on]="s.enabled">
+          <button class="marca" role="checkbox" [attr.aria-checked]="s.enabled" (click)="alternar(s)">
+            <span class="caixa" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 6.3 5 8.7l4.6-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            <span class="mod">
+              @for (p of partes(game.filter(s)); track $index) {@if (p.n) {<b>{{ p.t }}</b>} @else {{{ p.t }}}}
+              @if (origem(s); as o) {
+                <small>{{ o }}</small>
+              }
+              @if (s.tier != null) {
+                <small [title]="'Tier ' + s.tier + (s.tier === 1 ? ', o melhor que existe' : '')">T{{ s.tier }}</small>
+              }
+            </span>
+          </button>
+          @if (s.value !== null) {
+            <span class="limites">
+              <app-num [value]="s.min" hint="Mínimo. Role a roda do mouse ou clique para digitar." placeholder="mín" [floor]="-9999" (valueChange)="minimo(s, $event)" />
+              @if (s.max !== null || state.maisFiltros()) {
+                <app-num [value]="s.max" hint="Máximo. Role a roda do mouse ou clique para digitar." placeholder="máx" [floor]="-9999" (valueChange)="maximo(s, $event)" />
+              }
+            </span>
+          }
+        </li>
+      }
+    </ul>
+    <div class="pe">
+      @if (guardados()) {
+        <button class="link-btn" (click)="state.maisMods.set(!state.maisMods())">{{ state.maisMods() ? 'Mostrar só os principais' : 'Mostrar mais ' + guardados() + (guardados() === 1 ? ' mod' : ' mods') }}</button>
+      }
+      @if (state.dirty()) {
+        <button class="btn primary small" (click)="state.search(true)" [disabled]="svc.busy()">Buscar de novo</button>
+      }
+    </div>
+    @if (state.plan()?.statsIgnored) {
+      <p class="nota">Item com duas corrupções: o preço vem da base, então nenhum mod entra sozinho na busca.</p>
+    }
+    @if (state.plan()?.unmatched; as sem) {
+      @if (sem.length) {
+        <p class="nota" [title]="sem.join('\n')">{{ sem.length === 1 ? 'Um mod não existe' : sem.length + ' mods não existem' }} na busca do site e ficou de fora.</p>
+      }
+    }
+  </section>
+}

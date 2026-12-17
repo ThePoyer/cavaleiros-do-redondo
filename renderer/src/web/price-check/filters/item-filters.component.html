@@ -1,0 +1,68 @@
+@if (state.plan(); as p) {
+  <section>
+    @if (p.reason) {
+      <p class="nota">{{ p.reason | t: { cls: p.reasonArg ?? '?' } }}</p>
+    }
+    <div class="linha">
+      <span class="rotulo">Buscar por</span>
+      @if (p.canToggleBase) {
+        <button class="escolha" (click)="state.setFilter('byBase', !p.filters.byBase)" title="Clique para trocar entre a base exata e qualquer base do mesmo tipo">
+          {{ (p.filters.byBase ? p.baseType : 'Qualquer ' + p.categoryLabel) | game }}
+        </button>
+      } @else {
+        <span class="fixo">{{ (p.unique ? p.unique.name : p.fixedLabel) | game }}</span>
+      }
+      @if (!p.gem) {
+        @let rar = rarityShown(p);
+        @if (!p.unique && rar !== 'unique') {
+          <button class="escolha" (click)="cycleRarity(rar)" title="Clique para trocar a raridade">{{ 'price.rarityChip.' + rar | t }}</button>
+        }
+      }
+      @if (p.canBase) {
+        <button class="escolha" (click)="togglePreset()" title="Compara pelo valor da base para craft, sem os mods">{{ p.preset === 'base' ? 'Preço da base' : 'Preço com os mods' }}</button>
+      }
+    </div>
+
+    @if (numChips().length) {
+      <div class="linha">
+        @for (c of numChips(); track c.key) {
+          @let nf = p.filters[c.key];
+          <label class="numero" [class.on]="nf.enabled">
+            <input type="checkbox" [checked]="nf.enabled" (change)="toggleNum(c.key)" />
+            {{ c.label | t }}{{ c.maxOnly ? ' até' : '' }}
+            @if (!c.maxOnly) {
+              <app-num [value]="nf.min" hint="Mínimo. Role a roda do mouse ou clique para digitar." placeholder="mín" (valueChange)="setNum(c.key, { min: $event })" />
+            }
+            @if (c.max || c.maxOnly) {
+              <app-num [value]="nf.max" hint="Máximo. Role a roda do mouse ou clique para digitar." placeholder="máx" (valueChange)="setNum(c.key, { max: $event })" />
+            }
+          </label>
+        }
+      </div>
+    }
+
+    <div class="linha">
+      @if (!p.isWaystone) {
+        <button class="escolha" [class.on]="p.filters.corrupted !== 'any'" (click)="cycleCorrupted()" title="Clique para trocar">{{ p.filters.corrupted === 'yes' ? 'Só Corrupted' : p.filters.corrupted === 'no' ? 'Sem Corrupted' : 'Corrupted ou não' }}</button>
+      }
+      @if (showFlags()) {
+        <button class="escolha" [class.on]="p.filters.mirrored !== 'any'" (click)="cycleFlag('mirrored')" title="Clique para trocar">{{ p.filters.mirrored === 'yes' ? 'Só Mirrored' : p.filters.mirrored === 'no' ? 'Sem Mirrored' : 'Mirrored ou não' }}</button>
+      }
+      @if (p.foilItem) {
+        <button class="escolha" [class.on]="p.filters.foil === 'yes'" (click)="cycleFlag('foil')">{{ p.filters.foil === 'yes' ? 'Só Foil' : 'Foil ou não' }}</button>
+      }
+      @if (p.stats.length && !p.fixedRange) {
+        <button class="escolha" (click)="state.setExact(!state.isExact())" title="Com folga, um mod de 78 compara com itens de 70 para cima">{{ state.isExact() ? 'Números exatos' : 'Números com 10% de folga' }}</button>
+      }
+    </div>
+
+    @if (p.candidates.length) {
+      <div class="linha">
+        <span class="rotulo">Pode ser</span>
+        @for (c of p.candidates; track c) {
+          <button class="escolha" (click)="pickUnique(c)">{{ c | game }}</button>
+        }
+      </div>
+    }
+  </section>
+}
