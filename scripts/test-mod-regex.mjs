@@ -158,5 +158,77 @@ for (const d of mapDefs.filter((m) => m.ptPatterns?.length)) {
   }
 }
 
+// Defesas em % e fixas (pedido de um amigo do grupo, 20/12): cada opção contra todas as linhas de Armour, Evasion e Energy Shield dos dados
+// do jogo, nos dois idiomas. A opção de % pega também a híbrida que a contém; nenhuma pega a recarga do Energy Shield nem a linha da base.
+{
+  const linhas = new Map();
+  for (const file of fs.readdirSync(dir)) {
+    const d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+    for (const fonte of [...d.mods, d.extra ?? { en: [], pt: [] }])
+      (fonte.en ?? []).forEach((en, k) => /armour|evasion|energy shield/i.test(en) && linhas.set(en, fonte.pt?.[k]));
+  }
+  const pega = {
+    arinc: ['#% increased Armour', '#% increased Armour and Energy Shield', '#% increased Armour and Evasion', '#% increased Armour, Evasion and Energy Shield', '#% increased Armour, Evasion and Energy Shield from Equipped Shield'],
+    evinc: ['#% increased Evasion Rating', '#% increased Evasion and Energy Shield', '#% increased Armour and Evasion', '#% increased Armour, Evasion and Energy Shield', '#% increased Armour, Evasion and Energy Shield from Equipped Shield'],
+    esinc: ['#% increased Energy Shield', '#% increased maximum Energy Shield', '#% increased Armour and Energy Shield', '#% increased Evasion and Energy Shield', '#% increased Armour, Evasion and Energy Shield'],
+    arflat: ['+# to Armour'],
+    evflat: ['+# to Evasion Rating'],
+  };
+  // Só cai em jewel, que o vendedor não vende: tanto faz se entra.
+  const tantoFaz = new Set(['#% increased Armour, Evasion and Energy Shield from Equipped Shield']);
+  const grupo = VENDOR_GROUPS.find((g) => g.id === 'defmods');
+  for (const [id, esperado] of Object.entries(pega)) {
+    const opt = grupo.options.find((x) => x.id === id);
+    if (!opt) {
+      fail(`defmods:${id} não existe`);
+      continue;
+    }
+    for (const lang of ['en', 'pt']) {
+      const rx = new RegExp(lang === 'pt' ? (opt.ptPattern ?? opt.pattern) : opt.pattern, 'i');
+      for (const [en, pt] of linhas) {
+        const texto = sample(lang === 'pt' ? pt : en, 37);
+        if (!texto || tantoFaz.has(en)) continue;
+        checked++;
+        const quer = esperado.includes(en);
+        if (rx.test(texto) !== quer) fail(`defmods:${id} (${lang}) ${quer ? 'não pegou' : 'pegou'} "${texto}"`);
+      }
+    }
+  }
+}
+
+// Toda opção do vendedor, nas linhas de todo equipamento que o vendedor vende: o inglês e o português pegam as mesmas linhas, e a opção não
+// some de um item que tem o mod (lista de classes do `optionAllowed`).
+{
+  const { optionAllowed } = await import('../renderer/src/web/stash-search/vendor-regex.ts');
+  const vendidas = VENDOR_CLASSES.flatMap((g) => g.options.map((x) => x.id));
+  const linhas = new Map();
+  for (const file of fs.readdirSync(dir)) {
+    const c = file.replace('.json', '');
+    if (!vendidas.includes(c)) continue;
+    const d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+    for (const m of d.mods) m.en.forEach((en, k) => m.pt?.[k] && (linhas.get(en) ?? linhas.set(en, { pt: m.pt[k], classes: new Set() }).get(en)).classes.add(c));
+  }
+  // A tela lista os grupos numa ordem fixa: grupo que não está nela some da tela (aconteceu com o de recuperação).
+  const tela = fs.readFileSync(path.join(root, 'renderer/src/web/stash-search/regex-vendor-mods.component.ts'), 'utf8');
+  for (const g of VENDOR_GROUPS) if (!tela.includes(`'${g.id}'`)) fail(`o grupo ${g.id} não está na lista da tela`);
+  // Diferenças antigas entre os idiomas, conhecidas: cada uma diz por que pode.
+  const conhecidas = new Set([]);
+  for (const g of VENDOR_GROUPS) {
+    if (['rarity', 'defence', 'props'].includes(g.id)) continue; // linhas da base, não mods
+    for (const opt of g.options) {
+      const en = new RegExp(opt.pattern, 'i');
+      const pt = new RegExp(opt.ptPattern ?? opt.pattern, 'i');
+      for (const [linha, { pt: texto, classes }] of linhas) {
+        checked++;
+        const a = en.test(sample(linha, 37));
+        const b = pt.test(sample(texto, 37));
+        if (a !== b && !conhecidas.has(`${g.id}:${opt.id} ${linha}`)) fail(`${g.id}:${opt.id} ${a ? 'só o inglês' : 'só o português'} pega "${linha}"`);
+        // Mod dos aliados e dos lacaios não é do personagem: a opção pode pegar por acaso, mas não precisa aparecer no item.
+        if (a && !/^(allies|minions) /i.test(linha)) for (const c of classes) if (!optionAllowed(new Set([c]), g.id, opt.id)) fail(`${g.id}:${opt.id} some de ${c}, que tem "${linha}"`);
+      }
+    }
+  }
+}
+
 console.log(errors ? `${errors} erro(s) em ${checked} buscas` : `Tudo certo: ${checked} buscas conferidas (${mergedChecked} com todos os equipamentos).`);
 process.exit(errors ? 1 : 0);

@@ -49,6 +49,7 @@ export const CLASS_ICON: Record<string, string> = {
 export const GROUP_ICON: Record<string, string> = {
   damage: 'swords',
   defmods: 'heart',
+  recovery: 'drop',
   res: 'shield',
   speed: 'bolt',
   skills: 'gem',

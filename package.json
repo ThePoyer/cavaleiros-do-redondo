@@ -1,7 +1,7 @@
 {
   "name": "cavaleiros-do-redondo",
   "productName": "Cavaleiros do Redondo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Overlay de Path of Exile 2: preço de venda recomendado, regex e monitor de mercado",
   "private": true,
   "license": "MIT",

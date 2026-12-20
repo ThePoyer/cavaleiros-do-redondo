@@ -21,7 +21,7 @@ export class RegexVendorModsComponent {
 
   protected readonly modsFiltered = computed(() => {
     const q = this.state.modQuery().trim().toLowerCase();
-    const groups = ['damage', 'defmods', 'res', 'speed', 'skills', 'attr', 'other', 'rarity', 'defence', 'props']
+    const groups = ['damage', 'defmods', 'recovery', 'res', 'speed', 'skills', 'attr', 'other', 'rarity', 'defence', 'props']
       .map((id) => VENDOR_GROUPS.find((g) => g.id === id))
       .filter((g): g is VendorGroup => !!g);
     const cls = this.state.classes();
