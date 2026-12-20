@@ -16,10 +16,14 @@ const PARES = [
   ['alchemy_lab', 'thaumaturge'], ['corruption_chamber', 'thaumaturge'], ['corruption_chamber', 'sacrificial_chamber'],
   ['thaumaturge', 'sacrificial_chamber'],
 ];
-const LIGA = new Set(PARES.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
-const interagem = (a, b) => LIGA.has(`${a}|${b}`);
+const LIGA = new Map();
+for (const [a, b] of PARES) for (const [x, y] of [[a, b], [b, a]]) LIGA.set(x, (LIGA.get(x) ?? new Set()).add(y));
+const interagem = (a, b) => !!LIGA.get(a)?.has(b);
 
 const ALCANCE = { 1: 3, 2: 4, 3: 5, 4: 5 };
+/** Restricted Rooms, as do console do Architect. Ligam com qualquer sala e, ligadas à entrada, sempre caem na saída da run. */
+const RESTRITAS = new Set(['royal_access_chamber', 'currency_vault', 'lineage_gems_vault', 'augments_vault', 'tablets_vault', 'uniques_vault', 'extraction_chamber', ...['desert', 'forest', 'grass', 'mountain', 'swamp', 'water'].map((x) => 'terraforming_' + x)]);
+const LIGA_COM_TUDO = new Set(['path', 'architect_chamber', ...RESTRITAS]);
 const UNICAS = new Set(['sacrificial_chamber', 'royal_access_chamber']);
 /** O que este guia sabe colocar. Restricted Room e Sacrifice Room seguem outra regra e ficam de fora. */
 const COLOCAVEIS = new Set(['path', 'treasure_vault', ...PARES.flat().filter((s) => !s.endsWith('_barracks'))]);
@@ -65,7 +69,8 @@ function ligadas(t, a, lado, b) {
   // O Generator só encosta num Path pela ponta que aponta para ele.
   if (x.sala === 'path' && y.sala === 'generator') return x.saidas.includes(lado);
   if (y.sala === 'path' && x.sala === 'generator') return y.saidas.includes(OPOSTO[lado]);
-  if (x.sala === 'path' || y.sala === 'path') return true;
+  // Architect e sala restrita abrem porta para qualquer sala: os prints do jogo mostram (Commander com Architect, dois Vaults lado a lado).
+  if (LIGA_COM_TUDO.has(x.sala) || LIGA_COM_TUDO.has(y.sala)) return x.sala !== 'duvida' && y.sala !== 'duvida';
   return interagem(x.sala, y.sala);
 }
 
@@ -75,14 +80,16 @@ function cabe(t, i, carta) {
   if (UNICAS.has(carta.sala) && t.some((x) => x?.sala === carta.sala)) return false;
   const viz = VIZINHOS[i].filter(([, v]) => t[v]);
   if (carta.sala === 'path') {
-    // Lado seguro da dúvida: as duas pontas se encontram. Quem diz que basta a da carta ainda não foi conferido no jogo.
+    // Basta a ponta da carta: o jogo pinta de verde mesmo contra o lado fechado do vizinho, e a porta abre ao colocar.
     if (i === I_ENTRADA && carta.saidas.includes(ENTRADA.lado)) return true;
-    return viz.some(([lado, v]) => t[v].sala === 'path' && carta.saidas.includes(lado) && t[v].saidas.includes(OPOSTO[lado]));
+    return viz.some(([lado, v]) => t[v].sala === 'path' && carta.saidas.includes(lado));
   }
   if (carta.sala === 'generator') return viz.some(([lado, v]) => t[v].sala === 'path' && t[v].saidas.includes(OPOSTO[lado]));
-  if (carta.sala === 'commander' && viz.some(([, v]) => t[v].sala === 'legion_barracks')) return false;
   if (carta.sala === 'spymaster' && viz.some(([, v]) => t[v].sala === 'garrison' && VIZINHOS[v].some(([, w]) => t[w]?.sala === 'commander'))) return false;
-  return i === I_ENTRADA || viz.some(([, v]) => t[v].sala === 'path' || interagem(carta.sala, t[v].sala));
+  // Legion Barracks é a Garrison que já tem uma Spymaster do lado, e não segura outra: em 18/12 o jogo recusou a segunda. Ela também não segura
+  // Commander (recusado em 08/10), mas não proíbe: com Garrison do lado, a casa fica verde (18/12).
+  const segura = (v) => interagem(carta.sala, t[v].sala) && !(carta.sala === 'spymaster' && t[v].sala === 'legion_barracks');
+  return i === I_ENTRADA || viz.some(([, v]) => t[v].sala === 'path' || segura(v));
 }
 
 /**
@@ -175,4 +182,4 @@ function calcular(t0, reforco = []) {
   return { t, tiers, forca, solto };
 }
 
-Object.assign(exports, { N, VIZINHOS, COLOCAVEIS, id, tabuleiro, converter, cabe, calcular, energia, reforcos, ligadas, interagem });
+Object.assign(exports, { N, VIZINHOS, COLOCAVEIS, RESTRITAS, I_ENTRADA, id, tabuleiro, converter, cabe, calcular, energia, reforcos, ligadas, interagem });

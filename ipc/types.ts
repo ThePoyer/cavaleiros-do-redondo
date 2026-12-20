@@ -124,9 +124,9 @@ export interface CasaTemplo {
 export interface LeituraTemplo {
   aberto: boolean;
   semFoto?: boolean;
+  /** A tecla veio com o mouse em cima do tabuleiro: não houve foto. */
+  mouse?: boolean;
   salas?: number;
-  /** Largura da tela na escala de 1079 px de altura: põe os números no lugar. */
-  largura?: number;
   casas: CasaTemplo[];
   cartas: { tipo: 'sala' | 'path' | 'duvida'; sala?: string; portas?: PortaTemplo[]; nota?: number; naMao?: boolean }[];
   /** `medalhao` vazio: há um ali, mas não deu para reconhecer. */
@@ -134,11 +134,14 @@ export interface LeituraTemplo {
   duvidas: number;
   /** Só com o templo aberto e carta na mão. */
   guia?: GuiaTemplo;
+  objetivo?: 'farm' | 'atziri';
 }
 
 export interface JogadaTemplo {
-  /** Posição da carta em `LeituraTemplo.cartas`. */
+  /** Posição da carta em `LeituraTemplo.cartas`; -1 quando a sala vem de medalhão. */
   carta: number;
+  /** Sala que vem do Uromoti's: posição dele em `LeituraTemplo.medalhoes`. */
+  medalhao?: number;
   c: number;
   l: number;
   sala: string;
@@ -147,17 +150,57 @@ export interface JogadaTemplo {
   tier: number;
   ligacoes: number;
   sobe: { sala: string; tier: number; virou?: boolean }[];
+  /** Só no objetivo Atziri: para que a carta serve. */
+  papel?: 'linha' | 'proxima' | 'isca' | 'chave' | 'perto' | 'canto';
+}
+
+/** O que fazer com um medalhão que não virou sala. Os de `agora` são passos, numerados depois das jogadas. */
+export interface UsoMedalhao {
+  /** Posição em `LeituraTemplo.medalhoes`. */
+  medalhao: number;
+  agora?: boolean;
+  /** Vale usar, mas é escolha dele (Zantipi's, Hayoxi's). */
+  opcional?: boolean;
+  /** Cadeado e tier: a sala em que vai, e o tier dela depois. */
+  c?: number;
+  l?: number;
+  sala?: string;
+  tier?: number;
+  /** O Quipolatl's levaria ao IV: só com o notable Transcendent Progress. */
+  iv?: boolean;
+  /** Puhuarte's: quantas cartas ele troca. */
+  troca?: number;
+  /** Por que guardar. */
+  porque?: 'duvida' | 'nao_compensa' | 'so_console' | 'sem_sobra' | 'templo_aberto';
 }
 
 export interface GuiaTemplo {
   jogadas: JogadaTemplo[];
   fora: { carta: number; motivo: 'duvida' | 'outra_regra' | 'path' | 'nao_compensa' }[];
+  /** Um por medalhão que não virou jogada. */
+  usos?: UsoMedalhao[];
+  /** 6 de 6: o próximo que cair se perde. */
+  cheio?: boolean;
   ganho: number;
   /** Dia dos preços usados na nota. */
   precos: string;
   /** Carta cujas casas vieram do verde do jogo. */
   pelasVerdes?: number;
   regraNaMao?: string[];
+  /** Só no objetivo Atziri: o que fazer nesta run. */
+  run?: {
+    /** Falta chegar no Architect, falta chegar na Atziri, a chave está na mão ou o console já não tem chave. */
+    etapa: 'architect' | 'atziri' | 'chave' | 'console';
+    /** Cartas que ainda faltam para a linha chegar, com as jogadas feitas. */
+    falta: number;
+    salas: number;
+    /** Salas a limpar para a porta do chefe abrir. */
+    limpar: number;
+    /** A chave ficou ligada sem a Atziri: ela cai na saída. */
+    perdeChave?: boolean;
+    /** No console do Architect, o que fazer com cada carta (na ordem da tela). */
+    conselhos?: ('chave' | 'perto' | 'canto' | null)[];
+  };
 }
 
 export interface ExiladoBridge {

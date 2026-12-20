@@ -12,10 +12,10 @@ O programa não tem assinatura digital, e por isso o Windows mostra a tela azul 
 
 ## Teclas
 
-As teclas só respondem com o jogo em foco.
+As teclas só respondem com o jogo em foco. Deixe o jogo em janela sem borda (Windowed Fullscreen): em tela cheia exclusiva o F4 não enxerga a tela. O F2 lê o item com o cliente em inglês ou em português.
 
 - **F2:** preço do item embaixo do mouse. No topo vem o preço recomendado para anunciar, com a venda rápida e o preço com paciência ao lado. Os mods que mais pesam no preço já vêm marcados.
-- **F4:** com o Temple Console aberto, lê o templo e põe um número na casa onde vai cada carta. Apertar de novo relê a tela, e Esc fecha.
+- **F4:** com o Temple Console aberto e o mouse fora do tabuleiro, lê o templo e diz a ordem: o número da lista é o mesmo da casa no tabuleiro. Em Ajustes, na parte Templo, você escolhe se o guia monta para farmar ou para chegar na Atziri. Apertar de novo relê a tela, e Esc fecha.
 - **F6:** menu de regex para o vendedor e o baú.
 - **F9:** abre e fecha a janela do app.
 
@@ -25,7 +25,7 @@ Na aba Monitor, **Adicionar item** monta uma busca com o item, os atributos que 
 
 ## O que o F4 lê
 
-Só a tela do jogo, e só quando você aperta a tecla. Ele reconhece as salas, as cartas e os medalhões pelo desenho, não guarda a imagem e não manda nada para fora. A ordem das cartas é uma estimativa, porque ninguém publicou quanto cada sala dropa. Os medalhões ainda não entram na sugestão.
+Só a tela do jogo, e só quando você aperta a tecla. Ele reconhece as salas, as cartas e os medalhões pelo desenho, não guarda a imagem e não manda nada para fora. A ordem das cartas é uma estimativa, porque ninguém publicou quanto cada sala dropa. Medalhão de sala, de cadeado e de tier só se usa no console de fora, antes de abrir o templo: no console do Architect o jogo não deixa, e o quadro avisa.
 
 ## Sobre a conta
 

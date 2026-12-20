@@ -143,6 +143,7 @@ async function load(stored) {
   same(cfg.hotkeys, { priceCheck: 'F2', regexMenu: 'F6', templo: 'F4', openApp: 'F9' }, 'primeira vez: teclas padrão');
   ok(cfg.regex.saved.length === 4 && cfg.regex.seeded, 'primeira vez: quatro buscas de exemplo');
   ok(cfg.price.listing === 'available', 'preço compara com Instant Buyout e online');
+  ok(cfg.templo.objetivo === 'farm', 'guia do templo começa no farm');
   ok(sets.length === 1, 'primeira vez: grava uma vez');
   ok(new Set(Object.values(DEFAULT_CONFIG.hotkeys)).size === Object.keys(DEFAULT_CONFIG.hotkeys).length, 'nenhuma tecla padrão repetida');
   ok(!Object.values(DEFAULT_CONFIG.hotkeys).some((k) => /^ctrl\+d$/i.test(k)), 'Ctrl+D é do Discord dele');

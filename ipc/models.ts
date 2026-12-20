@@ -46,6 +46,8 @@ export interface AppConfig {
   overlay: { scale: number };
   // pos é gravada pelo processo principal quando ele solta o quadro.
   monitor: { quadro: boolean; som: boolean; volume: number; pos?: { x: number; y: number } | null };
+  /** Para que o guia do templo trabalha. */
+  templo: { objetivo: 'farm' | 'atziri' };
   price: { league: string; exact: boolean; listing: 'securable' | 'available' | 'online' | 'any'; coreCurrency: 'exalted' | 'chaos'; accountName: string; defaultAll: boolean; restoreClipboard: boolean };
   ui: { lang: UiLang; gameNames: GameNamesMode; /** Escolhido à mão: a detecção automática não muda mais. */ gameNamesManual?: boolean; appScale?: number; avisouBandeja?: boolean };
   window: { startMinimized: boolean; openWithWindows: boolean };

@@ -67,12 +67,13 @@ class Motor {
    * @param {(liga: string) => Promise<Record<string, number>>} d.cambio quantos divines vale 1 de cada moeda, na liga da busca
    * @param {(primeira: boolean) => { livre: boolean, usoLongo: number, bloqueadoAte: number }} d.folga sobra de cota do site
    *   (usoLongo = 0..1 da janela de 6 h; bloqueadoAte = castigo em vigor, mesmo que quem tenha levado seja o price check)
-   * @param {() => string} d.liga liga atual (busca sem liga própria usa esta)
+   * @param {() => string} d.liga liga atual (busca sem liga própria, ou com liga encerrada, usa esta)
+   * @param {() => Set<string> | null} [d.vivas] as ligas que o site ainda tem; nula enquanto não carregou
    * @param {() => boolean} d.jogoAberto
    * @param {() => number} d.ultimoPreco quando ele usou o price check pela última vez (ms)
    */
-  constructor({ buscar, anuncios, cambio, folga, liga, jogoAberto, ultimoPreco = () => 0, aoMudar = () => {}, aoAchar = () => {}, salvar = () => {}, log = () => {}, agora = Date.now }) {
-    Object.assign(this, { buscar, anuncios, cambio, folga, liga, jogoAberto, ultimoPreco, aoMudar, aoAchar, salvar, log, agora });
+  constructor({ buscar, anuncios, cambio, folga, liga, vivas = () => null, jogoAberto, ultimoPreco = () => 0, aoMudar = () => {}, aoAchar = () => {}, salvar = () => {}, log = () => {}, agora = Date.now }) {
+    Object.assign(this, { buscar, anuncios, cambio, folga, liga, vivas, jogoAberto, ultimoPreco, aoMudar, aoAchar, salvar, log, agora });
     this.buscas = [];
     this.achados = [];
     this.ligado = true;
@@ -313,6 +314,8 @@ class Motor {
     if (this.ocupado || t < this.proximaEm) return false;
     const recusadas = estado === ESTADOS.ERRO && this.erroAte <= t;
     if (estado !== ESTADOS.PROCURANDO && !recusadas) return false;
+    // Recusadas voltam a tentar, mas com a mesma folga de cota e a mesma vez do preço que a ronda normal.
+    if (recusadas && !this.podePedir()) return false;
     const b = this.escolher();
     if (!b) return false;
     this.ocupado = true;
@@ -418,7 +421,9 @@ class Motor {
 
   /** Uma volta de uma busca: um pedido de lista e, só se houver o que abrir, um de anúncios. */
   async volta(b) {
-    const liga = b.liga || this.liga();
+    // A liga da busca (a do código de importação) só enquanto o site tiver essa liga; encerrada, segue a atual, como o preço faz.
+    const vivas = this.vivas();
+    const liga = b.liga && (!vivas || vivas.has(b.liga)) ? b.liga : this.liga();
     if (!liga) throw Object.assign(new Error('liga ainda não carregada'), { retry: 5 });
     // A liga da busca, nunca a global: logo depois de abrir, a global ainda está vazia e o poe.ninja responde 400.
     const cambio = await this.cambio(liga);
@@ -468,7 +473,7 @@ class Motor {
     }
     // A busca pode ter sido removida ou mudada enquanto o site respondia.
     const atual = this.buscas.find((x) => x.id === b.id);
-    if (!atual || JSON.stringify(atual.teto) !== JSON.stringify(b.teto)) return;
+    if (!atual || JSON.stringify(atual.teto) !== JSON.stringify(b.teto) || JSON.stringify(atual.consulta) !== JSON.stringify(b.consulta) || (atual.liga || '') !== (b.liga || '')) return;
     const dentro = conhecidos.filter((v) => v.div <= teto).length;
     this.trocar(b.id, { visto, ordem: ids, ultima: t, total: Number(r.total) || 0, menor, dentro, primeira: primeira && faltam, sondadoEm, problema: '' });
     // Preço novo em achado antigo: atualiza, ou marca que saiu do teto.

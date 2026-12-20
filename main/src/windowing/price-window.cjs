@@ -227,6 +227,8 @@ function startPriceCheck() {
     dlog('preço: tecla ignorada', { motivo: busy });
     return;
   }
+  // A tecla é dele: a pausa que o regex pôs na área de transferência (2 s) não pode engolir esta cópia.
+  shared.suppressClipUntil = 0;
   dlog('preço: tecla', { deNovo: !!priceState.pending });
   priceState.lastKey = now;
   const fg = foregroundInfo();

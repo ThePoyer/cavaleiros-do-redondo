@@ -18,6 +18,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   hotkeys: { priceCheck: 'F2', regexMenu: 'F6', templo: 'F4', openApp: 'F9' },
   overlay: { scale: 1 },
   monitor: { quadro: true, som: true, volume: 0.5, pos: null },
+  templo: { objetivo: 'farm' },
   // `available` = Instant Buyout mais quem está online: só com Instant Buyout o preço de item raro sai de poucos anúncios.
   price: { league: '', exact: false, listing: 'available', coreCurrency: 'exalted', accountName: '', defaultAll: false, restoreClipboard: false },
   ui: { lang: 'pt-BR', gameNames: 'en', appScale: 1 },

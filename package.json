@@ -1,7 +1,7 @@
 {
   "name": "cavaleiros-do-redondo",
   "productName": "Cavaleiros do Redondo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Overlay de Path of Exile 2: preço de venda recomendado, regex e monitor de mercado",
   "private": true,
   "license": "MIT",
@@ -37,7 +37,8 @@
     "test:trade-query": "node --no-warnings scripts/test-trade-query.mjs",
     "test:vendor-classes": "node --no-warnings scripts/test-vendor-classes.mjs",
     "test:importancia": "node --no-warnings scripts/test-importancia.mjs",
-    "test:adicionar": "node --no-warnings scripts/test-adicionar.mjs"
+    "test:adicionar": "node --no-warnings scripts/test-adicionar.mjs",
+    "test:ipc": "node --no-warnings scripts/check-ipc.mjs"
   },
   "dependencies": {
     "koffi": "^3.3.8"

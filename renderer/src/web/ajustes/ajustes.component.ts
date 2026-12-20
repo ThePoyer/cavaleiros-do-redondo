@@ -21,11 +21,15 @@ export class AjustesComponent implements OnDestroy {
   protected readonly teclas: { acao: keyof AppConfig['hotkeys']; nome: string; diz: string }[] = [
     { acao: 'priceCheck', nome: NOME_TECLA.priceCheck, diz: 'Com o mouse em cima do item. Aperte de novo, Esc ou clique fora para fechar.' },
     { acao: 'regexMenu', nome: NOME_TECLA.regexMenu, diz: 'Abre o menu das buscas salvas. Escolha com os números e ela é colada no jogo.' },
-    { acao: 'templo', nome: NOME_TECLA.templo, diz: 'Com o Temple Console aberto: lê a tela uma vez e mostra salas, cartas e medalhões. Aperte de novo ou Esc para fechar.' },
+    { acao: 'templo', nome: NOME_TECLA.templo, diz: 'Com o Temple Console aberto: lê a tela uma vez e diz onde pôr cada carta e o que fazer com cada medalhão. Aperte de novo para ler outra vez; Esc fecha.' },
     { acao: 'openApp', nome: NOME_TECLA.openApp, diz: 'Abre esta janela por cima do jogo. Esc volta para ele.' },
   ];
   protected readonly presas = computed(() => new Set(this.ambiente.conflitos().map((c) => c.acao)));
 
+  protected readonly objetivos = [
+    { value: 'farm', label: 'Farm normal' },
+    { value: 'atziri', label: 'Chegar na Atziri' },
+  ];
   protected readonly venda = [
     { value: 'available', label: 'Todos que dá para comprar agora' },
     { value: 'securable', label: 'Só Instant Buyout' },

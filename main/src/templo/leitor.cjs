@@ -70,7 +70,36 @@ function preparar(moldes) {
 }
 // A sala da Atziri fica fora da grade: só serve para saber se o templo está na tela.
 const { atziri_chamber: ATZIRI, ...DA_GRADE } = MOLDES.salas;
-const SALAS = preparar(DA_GRADE);
+// A Sacrifice Room só existe como carta: na grade ela só atrapalhava (o Generator II, vermelho, ficava em dúvida entre os dois).
+const { sacrifice_room: _soCarta, ...NA_GRADE } = DA_GRADE;
+const SALAS = preparar(NA_GRADE);
+/** Garrison, Legion Barracks e Transcendent Barracks têm quase o mesmo estandarte: quem decide é o vizinho, como no jogo. */
+const ESTANDARTES = new Set(['garrison', 'legion_barracks', 'transcendent_barracks']);
+
+/** O mesmo molde em outro tamanho (cinza e máscara, interpolados). */
+function reduzir(m, f) {
+  const g = Buffer.from(m.g, 'base64');
+  const k = Buffer.from(m.m, 'base64');
+  const l = Math.round(m.l * f);
+  const G = Buffer.alloc(l * l);
+  const K = Buffer.alloc(l * l);
+  const em = (b, x, y) => b[y * m.l + x];
+  for (let y = 0; y < l; y++)
+    for (let x = 0; x < l; x++) {
+      const sx = Math.min(m.l - 1.001, Math.max(0, (x + 0.5) / f - 0.5));
+      const sy = Math.min(m.l - 1.001, Math.max(0, (y + 0.5) / f - 0.5));
+      const [x0, y0, fx, fy] = [sx | 0, sy | 0, sx % 1, sy % 1];
+      const v = (b) => (em(b, x0, y0) * (1 - fx) + em(b, x0 + 1, y0) * fx) * (1 - fy) + (em(b, x0, y0 + 1) * (1 - fx) + em(b, x0 + 1, y0 + 1) * fx) * fy;
+      G[y * l + x] = Math.round(v(g));
+      K[y * l + x] = v(k) > 0.5 ? 1 : 0;
+    }
+  return { l, a: l, g: G.toString('base64'), m: K.toString('base64') };
+}
+/**
+ * Na coluna de cartas o desenho sai menor que na grade: 93% (medido em 17/12 no console do Architect e em 5 prints de cartas comuns).
+ * Com o molde da grade, os cofres ficavam em 0,64 a 0,68, rente ao corte, e no F4 ao vivo dois Kishara's Vault viraram dúvida.
+ */
+const CARTAS = preparar(Object.fromEntries(Object.entries(DA_GRADE).map(([id, m]) => [id, reduzir(m, 0.93)])));
 const SO_ATZIRI = preparar({ atziri: ATZIRI });
 const MEDALHOES = preparar(MOLDES.medalhoes);
 
@@ -90,21 +119,24 @@ function nota(rec, larg, m, dx, dy) {
   return va > 1 ? sv / (Math.sqrt(va) * m.norma) : 0;
 }
 
-/** Melhor desenho perto do ponto: procura de 3 em 3 px e refina em volta dos melhores. */
-function parecido(t, moldes, x, y, folga) {
+/**
+ * Melhor desenho perto do ponto: procura de `passo` em `passo` px e refina em volta dos `topo` melhores. Desenho fino (os cofres) pode
+ * ficar fora dos 5 melhores na peneira de 3 px: as cartas usam passo 2 e os 8 melhores.
+ */
+function parecido(t, moldes, x, y, folga, passo = 3, topo = 5) {
   const { l, a } = moldes[0];
   const larg = l + folga * 2;
   const rec = t.cinza(x, y, larg, a + folga * 2);
   const cand = moldes.map((m) => {
     let b = { v: -1, dx: 0, dy: 0 };
-    for (let dy = 0; dy <= folga * 2; dy += 3) for (let dx = 0; dx <= folga * 2; dx += 3) {
+    for (let dy = 0; dy <= folga * 2; dy += passo) for (let dx = 0; dx <= folga * 2; dx += passo) {
       const v = nota(rec, larg, m, dx, dy);
       if (v > b.v) b = { v, dx, dy };
     }
     return { m, ...b };
   });
   cand.sort((p, q) => q.v - p.v);
-  const finos = cand.slice(0, 5).map((c) => {
+  const finos = cand.slice(0, topo).map((c) => {
     let v = c.v;
     for (let dy = Math.max(0, c.dy - 2); dy <= Math.min(folga * 2, c.dy + 2); dy++)
       for (let dx = Math.max(0, c.dx - 2); dx <= Math.min(folga * 2, c.dx + 2); dx++) v = Math.max(v, nota(rec, larg, c.m, dx, dy));
@@ -225,12 +257,25 @@ function lerGrade(t) {
       if (cantos.every(([r, g, b]) => g - r >= 0.6 && g - b >= 3)) casa.verde = true;
       const rec = t.cinza(x, y, 30, 30);
       const claro = Math.max(...rec);
-      const p = claro > 70 && !casa.verde ? parecido(t, SALAS, x, y, 6) : null;
+      // Casa verde vazia fica em 19 a 23 de brilho (medido nos 6 verdes dos prints), longe do corte: sala pintada de verde (talvez com
+      // medalhão selecionado) continua sendo lida, e casa vazia não vira sala.
+      // Passo 2: com o de 3, a Automaton Lab (asas finas) e os cofres saíam em dúvida conforme a fração de pixel da casa. Medido em 18/12 no
+      // print dele deslocado de -2 a +2 px: 250 de 288 salas certas com passo 3, 288 de 288 com passo 2 (refinar 8 em vez de 5 não muda nada).
+      const p = claro > 70 ? parecido(t, SALAS, x, y, 6, 2) : null;
       if (p && certo(p)) Object.assign(casa, { tipo: 'sala', sala: p.id, nota: arred(p.nota) }, lerTier(t, x, y));
       else if (portas.length && chao(t.media(x, y, 3))) Object.assign(casa, { tipo: 'path', saidas });
       else if (p && moldura(t, x, y, 45, 38) >= 3) Object.assign(casa, { tipo: 'duvida', sala: p.id, segundo: p.segundo, nota: arred(p.nota) });
       casas.push(casa);
     }
+  for (const casa of casas) {
+    if (casa.tipo !== 'duvida' || !ESTANDARTES.has(casa.sala) || !ESTANDARTES.has(casa.segundo)) continue;
+    const viz = Object.values(LADOS).map(([dc, dl]) => casas.find((x) => x.c === casa.c + dc && x.l === casa.l + dl)?.sala);
+    const sala = viz.includes('spymaster') ? 'legion_barracks' : viz.includes('synthflesh_lab') ? 'transcendent_barracks' : 'garrison';
+    const [x, y] = centroDaCasa(meio, casa.c, casa.l);
+    delete casa.segundo;
+    Object.assign(casa, { tipo: 'sala', sala }, lerTier(t, x, y));
+  }
+  semVizinho(casas);
   // O Generator desenha uma linha vermelha nos corredores que alimenta.
   for (const a of casas.filter((c) => c.tipo === 'path')) {
     a.energia = a.portas.some((p) => vermelho(t, meio, a, LADOS[p])) || undefined;
@@ -243,13 +288,18 @@ function lerCartas(t) {
   const X = 284;
   for (let n = 6; n >= 1; n--) {
     const ys = Array.from({ length: n }, (_, i) => 522 - 54 * (n - 1) + 108 * i);
-    if (!ys.every((y) => moldura(t, X, y, 57, 50) >= 3)) continue;
+    // A carta do console do Architect tem a moldura mais apagada: com parte dela à vista, vale também o desenho reconhecido.
+    const temCarta = (y) => {
+      const lados = moldura(t, X, y, 57, 50);
+      return lados >= 3 || (lados >= 2 && certo(parecido(t, CARTAS, X, y, 7, 2, 8)));
+    };
+    if (!ys.every(temCarta)) continue;
     const luz = ys.map((y) => brilho(t, X, y, 57, 50));
     // A carta na mão acende (182 contra 97 das outras, nos dois prints com carta selecionada).
     const acesa = luz.indexOf(Math.max(...luz));
     const naMao = luz[acesa] > 140 && luz.every((v, i) => i === acesa || v < luz[acesa] * 0.75) ? acesa : -1;
     const cartas = ys.map((y) => {
-      const p = parecido(t, SALAS, X, y, 7);
+      const p = parecido(t, CARTAS, X, y, 7, 2, 8);
       if (certo(p)) return { tipo: 'sala', sala: p.id, nota: arred(p.nota) };
       // O desenho do corredor acaba a 21 px do centro: olhar a 20 pegava a beirada (print dele de 17/12).
       const pontas = { N: [17, -14.5], S: [-17, 14.5], L: [17, 14.5], O: [-17, -14.5] };
@@ -299,7 +349,38 @@ function lerTemplo(img) {
   const cartas = lerCartas(t);
   const medalhoes = lerMedalhoes(t);
   const duvidas = casas.filter((c) => c.tipo === 'duvida').length + cartas.filter((c) => c.tipo === 'duvida').length + medalhoes.filter((m) => !m.medalhao).length;
-  return { aberto, largura: t.largura, salas, casas, cartas, medalhoes, duvidas };
+  return { aberto, salas, casas, cartas, medalhoes, duvidas };
 }
 
-module.exports = { lerTemplo, centroDaCasa, ALTURA };
+/**
+ * Path sem vizinho nenhum é coisa na tela na hora da foto, não corredor: todo Path entra encostado em outro ou na entrada. Em 18/12, 01h08,
+ * um "Path" em 1,4 com as pontas da carta Path NLO da mão levou o guia a mandar um Dynamo para o canto, colado nele, e o jogo não aceitou.
+ * Vira dúvida: o guia não constrói em cima dela e o quadro mostra o "?". Se um dia for corredor de verdade, solto da entrada ele não rende
+ * nada, então a dúvida não custa jogada. A casa da entrada (4,8) fica de fora.
+ */
+function semVizinho(casas) {
+  const ocupada = new Set(casas.filter((x) => x.tipo !== 'vazia').map((x) => `${x.c},${x.l}`));
+  for (const a of casas) {
+    if (a.tipo !== 'path' || (a.c === 4 && a.l === N - 1)) continue;
+    if (Object.values(LADOS).some(([dc, dl]) => ocupada.has(`${a.c + dc},${a.l + dl}`))) continue;
+    a.tipo = 'duvida';
+    delete a.saidas;
+  }
+  return casas;
+}
+
+/**
+ * A casa sob o ponto (x, y na escala de 1079 px; `largura` da tela na mesma escala), contando a sala da Atziri e a entrada; null fora da grade.
+ * Mouse em cima de sala abre a dica do jogo por cima das casas: em 18/12, 01h47 e 01h48, a Automaton Lab sob o mouse virou "?" e depois
+ * sumiu, um Path apareceu ao lado, e com a dica sobre a Atziri o templo nem foi achado.
+ */
+function casaSob(x, y, largura) {
+  const u = (x - largura / 2) / 51.95;
+  const v = (y - 520) / 44.2 + 8;
+  // "+ 0": o arredondamento de um número negativo pequeno dá -0.
+  const c = Math.round((u + v) / 2) + 0;
+  const l = Math.round((v - u) / 2) + 0;
+  return (c >= 0 && c < N && l >= 0 && l < N) || (c === 4 && (l === -1 || l === N)) ? { c, l } : null;
+}
+
+module.exports = { lerTemplo, centroDaCasa, semVizinho, casaSob, ALTURA };

@@ -1,4 +1,4 @@
-// Usage: npm run check:ipc
+// Usage: npm run test:ipc (also runs with npm test)
 import fs from 'node:fs';
 import path from 'node:path';
 import Module from 'node:module';
@@ -35,7 +35,7 @@ Module._load = function (request, ...rest) {
 };
 Module.createRequire(import.meta.url)(path.join(mainDir, 'preload.cjs'));
 Module._load = originalLoad;
-if (!exposed) throw new Error('preload.cjs did not expose window.exilado');
+if (!exposed) throw new Error('preload.cjs did not expose window.cavaleiros');
 
 const preload = new Map();
 const walk = (obj, prefix) => {
@@ -75,8 +75,8 @@ const walkType = (members, prefix) => {
 if (!interfaces.has('ExiladoBridge')) throw new Error('ExiladoBridge not found in ipc/types.ts');
 walkType(interfaces.get('ExiladoBridge'), '');
 
-for (const p of preload.keys()) if (!typed.has(p)) fail(`window.exilado.${p} existe no preload.cjs mas não em ipc/types.ts`);
-for (const p of typed) if (!preload.has(p)) fail(`window.exilado.${p} está em ipc/types.ts mas não no preload.cjs`);
+for (const p of preload.keys()) if (!typed.has(p)) fail(`window.cavaleiros.${p} existe no preload.cjs mas não em ipc/types.ts`);
+for (const p of typed) if (!preload.has(p)) fail(`window.cavaleiros.${p} está em ipc/types.ts mas não no preload.cjs`);
 
 const mainFiles = [];
 const collect = (dir) => {

@@ -18,17 +18,22 @@ let timer = null;
 let ligaAtual = '';
 let ligaEm = 0;
 const LIGA_TTL_MS = 30 * 60 * 1000;
+/**
+ * As ligas que o site de trade ainda tem (a lista fica em cache no trade.cjs: não é pedido novo). Busca importada guarda a liga do dia
+ * em que entrou; encerrada a liga, ela passa a usar a atual, como o preço já fazia. Nula até a lista carregar.
+ */
+let ligasVivas = null;
+const viva = (lg) => !!lg && (!ligasVivas || ligasVivas.has(lg));
 
-// A liga escolhida nos Ajustes, ou a de desafio atual. Nunca bloqueia a batida: sem resposta ainda, fica vazia.
+// A liga escolhida nos Ajustes (se o site ainda tiver), ou a de desafio atual. Nunca bloqueia a batida: sem resposta ainda, fica vazia.
 function liga() {
-  const escolhida = shared.config?.price?.league;
-  if (escolhida) return escolhida;
   if (Date.now() - ligaEm > LIGA_TTL_MS) {
     ligaEm = Date.now();
     shared.trade
       .leagues()
       .then((r) => {
         ligaAtual = r.suggested || ligaAtual;
+        if (r.list?.length) ligasVivas = new Set(r.list.map((l) => l.id));
         motor?.mudou();
       })
       .catch((err) => {
@@ -37,7 +42,8 @@ function liga() {
         dlog('monitor: liga não carregou', { msg: err.message });
       });
   }
-  return ligaAtual;
+  const escolhida = shared.config?.price?.league;
+  return viva(escolhida) ? escolhida : ligaAtual;
 }
 
 // `lg` vem da busca. O `liga()` daqui devolve vazio na primeira chamada (só dispara a carga), e liga vazia dá 400 no poe.ninja.
@@ -87,7 +93,7 @@ function linkDoAchado(a) {
 
 function linkDaBusca(b) {
   const host = shared.config?.ui?.gameNames === 'pt' ? 'br' : 'www';
-  return `https://${host}.pathofexile.com/trade2/search/poe2/${encodeURIComponent(b.liga || liga())}?q=${encodeURIComponent(JSON.stringify(b.consulta))}`;
+  return `https://${host}.pathofexile.com/trade2/search/poe2/${encodeURIComponent(viva(b.liga) ? b.liga : liga())}?q=${encodeURIComponent(JSON.stringify(b.consulta))}`;
 }
 
 async function abrir(url) {
@@ -106,7 +112,9 @@ function iniciar() {
       return { livre: s.free, usoLongo: s.longUse, bloqueadoAte: s.blockedUntil };
     },
     liga,
-    jogoAberto: () => !shared.gameMissing && gameWindowExists() !== false,
+    vivas: () => ligasVivas,
+    // Só com o jogo confirmado aberto: sem o koffi (antivírus, por exemplo) a checagem volta nula, e nulo não é jogo aberto.
+    jogoAberto: () => !shared.gameMissing && gameWindowExists() === true,
     ultimoPreco: () => shared.lastPriceAt,
     aoMudar,
     aoAchar,

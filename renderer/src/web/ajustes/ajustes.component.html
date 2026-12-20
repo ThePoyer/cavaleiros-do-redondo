@@ -53,6 +53,17 @@
     </section>
 
     <section>
+      <h2>Templo</h2>
+      <div class="linha">
+        <div>
+          <p>Objetivo do guia</p>
+          <p class="diz">{{ cfg().templo.objetivo === 'atziri' ? 'Leva a linha até o Architect e depois até a Atziri, com o mínimo de salas.' : 'Monta as salas que dão mais moeda.' }}</p>
+        </div>
+        <app-select label="Objetivo do guia" [sort]="false" [options]="objetivos" [value]="cfg().templo.objetivo" (valueChange)="mudar('templo', { objetivo: $any($event) })" />
+      </div>
+    </section>
+
+    <section>
       <h2>Preço</h2>
       <div class="linha">
         <p>Liga</p>

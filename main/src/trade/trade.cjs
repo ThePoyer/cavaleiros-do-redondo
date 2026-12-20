@@ -141,8 +141,12 @@ class TradeClient {
   block(host, seconds) {
     const until = Date.now() + (seconds + PENALTY_SLACK_S) * 1000;
     this.hostBlockedUntil.set(host, Math.max(this.hostBlockedUntil.get(host) || 0, until));
+    // Only the trade site's penalty outlives the app (readBlock puts it back on www): a 429 from poe.ninja must not
+    // overwrite it, nor block the trade after a restart.
+    if (!host.endsWith('.pathofexile.com')) return;
+    const ggg = Math.max(this.hostBlockedUntil.get('www.pathofexile.com') || 0, this.hostBlockedUntil.get('br.pathofexile.com') || 0);
     try {
-      fs.writeFileSync(this.blockFile, JSON.stringify({ until: this.hostBlockedUntil.get(host) }));
+      fs.writeFileSync(this.blockFile, JSON.stringify({ until: ggg }));
     } catch {
       /* only lost on a restart */
     }
@@ -214,6 +218,9 @@ class TradeClient {
       await new Promise((r) => setTimeout(r, wait));
       waited += wait;
     }
+    // The wait above may have crossed a 429 taken by another request: look at the penalty again before sending.
+    const still = this.hostBlockedUntil.get(host) || 0;
+    if (still > Date.now()) throw this.waitError(still);
     for (const g of gates) g.record(); // right after the check, with no await in between
     let res;
     const t0 = Date.now();
@@ -430,7 +437,16 @@ class TradeClient {
 
   downloadPrices(entry) {
     entry.loading ??= this.fetchPrices(entry.league, entry.type)
-      .then((value) => (entry.value = value))
+      .then((value) => {
+        // A 200 with no price at all (poe.ninja changed its format) must not wipe good prices: an empty answer and a
+        // failure cannot look the same. Keep the old ones and retry later, like a failed download.
+        if (!Object.keys(value.lines).length && entry.value && Object.keys(entry.value.lines).length) {
+          entry.failedAt = Date.now();
+          this.log('poe.ninja: resposta sem preço, mantive o câmbio anterior', { league: entry.league, type: entry.type });
+          return entry.value;
+        }
+        return (entry.value = value);
+      })
       .finally(() => (entry.loading = null));
     return entry.loading;
   }

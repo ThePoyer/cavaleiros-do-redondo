@@ -1,15 +1,29 @@
 @if (leitura(); as l) {
   <div class="quadro">
-    @if (!l.aberto) {
+    @if (l.mouse) {
+      <h1>Tire o&nbsp;mouse do tabuleiro</h1>
+      <p class="diz">Com o&nbsp;mouse em cima, a&nbsp;dica do jogo cobre as casas e&nbsp;eu leio errado. Leve o&nbsp;mouse para o&nbsp;lado e&nbsp;aperte de&nbsp;novo.</p>
+    } @else if (!l.aberto) {
       <h1>{{ l.semFoto ? 'Não consegui ver a tela' : 'Não achei o templo na tela' }}</h1>
       <p class="diz">{{ l.semFoto ? 'O jogo precisa estar em janela sem borda.' : 'Abra o Temple Console, tire o mouse de cima e aperte de novo.' }}</p>
     } @else {
-      <h1>{{ jogadas().length ? 'Coloque nesta ordem' : l.cartas.length ? 'Nada a colocar agora' : 'Nenhuma carta na mão' }}</h1>
+      <p class="modo">{{ l.objetivo === 'atziri' ? 'Guia para a Atziri' : 'Guia de farm' }} (muda em Ajustes)</p>
+      <h1>{{ console() ? 'Console do Architect' : jogadas().length ? (comMedalhao() ? 'Faça nesta ordem' : 'Coloque nesta ordem') : l.cartas.length ? 'Nada a colocar agora' : 'Nenhuma carta na mão' }}</h1>
       @if (l.duvidas) {
         <p class="aviso">Não reconheci {{ l.duvidas === 1 ? 'um desenho' : l.duvidas + ' desenhos' }} (com ?). Confira antes de colocar.</p>
       }
-      @if (jogadas().length) {
-        <p class="diz">Colocou uma carta? Aperte a tecla de novo. Esc fecha.</p>
+      @if (run(); as r) {
+        <p>{{ r.vai }}</p>
+        @if (r.perdeChave) {
+          <p class="aviso">A chave está ligada e a Atziri não: se rodar agora, a chave cai.</p>
+        }
+        <p class="diz">{{ r.lembre }}</p>
+      }
+      @if (jogadas().length && !console()) {
+        <p class="diz">Fez um passo? Aperte a tecla de novo. Esc fecha.</p>
+      }
+      @if (l.guia?.cheio) {
+        <p class="aviso">Medalhões em 6 de 6: o próximo que cair se perde.</p>
       }
       <ol class="jogadas">
         @for (c of jogadas(); track c.n) {
@@ -22,7 +36,7 @@
                 }
               </svg>
             } @else {
-              <img [src]="'templo/' + c.sala + '.webp'" alt="" width="34" height="34" />
+              <img [src]="'templo/' + c.icone + '.webp'" alt="" width="34" height="34" />
             }
             <span><b>{{ c.nome }}</b><small>{{ c.diz }}</small></span>
           </li>
@@ -50,10 +64,26 @@
           }
         }
         @for (j of jogadas(); track j.n) {
-          <circle class="disco" [attr.cx]="j.x" [attr.cy]="j.y" r="10" />
-          <text class="numero" [attr.x]="j.x" [attr.y]="j.y + 4.5">{{ j.n }}</text>
+          @if (j.x !== null && j.y !== null) {
+            <circle class="disco" [attr.cx]="j.x" [attr.cy]="j.y" r="10" />
+            <text class="numero" [attr.x]="j.x" [attr.y]="j.y + 4.5">{{ j.n }}</text>
+          }
         }
       </svg>
+
+      @if (console(); as cs) {
+        @if (cs.length) {
+          <h2>Cartas do console</h2>
+          <ul>
+            @for (c of cs; track c.k) {
+              <li [class.ruim]="c.tipo === 'duvida'">
+                <img [src]="'templo/' + c.sala + '.webp'" alt="" width="34" height="34" />
+                <span><b>{{ c.nome }}{{ c.tipo === 'duvida' ? '?' : '' }}</b><small>{{ c.diz }}</small></span>
+              </li>
+            }
+          </ul>
+        }
+      }
 
       @if (sobras().length) {
         <h2>Deixe de fora ({{ sobras().length }})</h2>
@@ -77,25 +107,29 @@
 
       @if (l.medalhoes.length) {
         <h2>Medalhões ({{ l.medalhoes.length }} de 6)</h2>
-        <ul>
-          @for (m of medalhoes(); track $index) {
-            <li [class.ruim]="m.duvida">
-              @if (m.icone) {
-                <img [src]="'templo/' + m.icone + '.webp'" alt="" width="34" height="34" />
-              } @else {
-                <span class="sem">?</span>
-              }
-              <span><b>{{ m.nome }}</b><small>{{ m.faz }}</small></span>
-              @if (m.n > 1) {
-                <strong>{{ m.n }}</strong>
-              }
-            </li>
-          }
-        </ul>
-        <p class="diz">O guia ainda não usa medalhão.</p>
+        @if (medalhoes().length) {
+          <ul>
+            @for (m of medalhoes(); track $index) {
+              <li [class.ruim]="m.duvida">
+                @if (m.icone) {
+                  <img [src]="'templo/' + m.icone + '.webp'" alt="" width="34" height="34" />
+                } @else {
+                  <span class="sem">?</span>
+                }
+                <span><b>{{ m.nome }}</b><small>{{ m.faz }}</small></span>
+                @if (m.n > 1) {
+                  <strong>{{ m.n }}</strong>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (medalhoesNosPassos()) {
+          <p class="diz">{{ medalhoesNosPassos() === 1 ? 'O outro está' : 'Os outros estão' }} nos passos de cima.</p>
+        }
       }
       @if (l.guia; as g) {
-        <p class="rodape">A ordem é estimativa, com preços de {{ g.precos }}.</p>
+        <p class="rodape">{{ l.objetivo === 'atziri' ? 'A ordem é estimativa: a queda das salas é sorteio.' : 'A ordem é estimativa, com preços de ' + g.precos + '.' }}</p>
       }
     }
   </div>

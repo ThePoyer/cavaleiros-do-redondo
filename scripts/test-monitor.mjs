@@ -19,12 +19,14 @@ function mundo({ anuncios = [], uso = 0 } = {}) {
   m.motor = new Motor({
     agora: () => m.t,
     liga: () => 'Liga',
+    vivas: () => m.vivas ?? null,
     jogoAberto: () => m.jogo,
     ultimoPreco: () => m.preco,
     folga: () => ({ livre: m.livre, usoLongo: m.uso, bloqueadoAte: m.castigo || 0 }),
     cambio: async () => MERCADO,
-    buscar: async (_liga, consulta) => {
+    buscar: async (liga, consulta) => {
       m.buscas++;
+      m.ligaUsada = liga;
       m.ultimaConsulta = consulta;
       const erro = typeof m.erro === 'function' ? m.erro(consulta) : m.erro;
       if (erro) throw erro;
@@ -467,6 +469,22 @@ await teste('ao abrir, com a liga global ainda vazia, o câmbio usa a liga da bu
   assert.equal(m.motor.resumo().buscas[0].problema, '');
   assert.equal(m.buscas, 1);
   assert.equal(total(m), 1);
+});
+
+// Achado da revisão de 17/12: busca importada guarda a liga do dia e, encerrada a liga, o monitor parava. Agora segue a atual.
+await teste('busca com liga encerrada segue a liga atual; com a liga viva (ou sem a lista ainda), usa a dela', async () => {
+  const m = mundo({ anuncios: [anuncio(15, 'chaos')] });
+  m.motor.importar([busca('a', 1, 'divine', { liga: 'Velha' })]);
+  await m.passar(5 * SEG);
+  assert.equal(m.ligaUsada, 'Velha', 'sem a lista de ligas, fica com a da busca');
+  m.vivas = new Set(['Liga', 'Standard']);
+  m.t += 10 * MIN;
+  await m.passar(5 * SEG);
+  assert.equal(m.ligaUsada, 'Liga', 'liga encerrada: usa a atual');
+  m.vivas = new Set(['Liga', 'Velha']);
+  m.t += 10 * MIN;
+  await m.passar(5 * SEG);
+  assert.equal(m.ligaUsada, 'Velha', 'liga viva: usa a da busca');
 });
 
 console.log(`monitor: ${feitos - erros} de ${feitos} testes passaram.`);
