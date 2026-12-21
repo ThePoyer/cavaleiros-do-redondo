@@ -57,6 +57,46 @@
       <p class="dica" id="d-atributos">Digite parte do mod e escolha. Mínimo em branco só exige que o mod exista.</p>
     </div>
 
+    <fieldset class="campo filtros">
+      <legend class="rotulo">Filtros</legend>
+      <div class="grade">
+        <div class="mini">
+          <label for="f-nivel">Nível exigido até</label>
+          <input id="f-nivel" type="text" inputmode="numeric" placeholder="qualquer" aria-describedby="d-filtros" [value]="filtrosTexto().nivelAte ?? ''" (input)="mudarFiltro('nivelAte', $any($event.target).value)" />
+        </div>
+        <div class="mini">
+          <span id="r-corrompido">Corrompido</span>
+          <app-select label="Corrompido" [sort]="false" [options]="corrompidoOpcoes" [value]="filtros().corrompido" (valueChange)="mudarCorrompido($any($event))" />
+        </div>
+      </div>
+      <p class="dica" id="d-filtros">Em branco não filtra. "Até" esconde o item que pede mais: bom para personagem baixo.</p>
+      <details [open]="maisAberto()" (toggle)="maisAberto.set($any($event.target).open)">
+        <summary>Mais filtros</summary>
+        <div class="grade">
+          <div class="mini">
+            <label for="f-str">Str exigida até</label>
+            <input id="f-str" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().strAte ?? ''" (input)="mudarFiltro('strAte', $any($event.target).value)" />
+          </div>
+          <div class="mini">
+            <label for="f-dex">Dex exigida até</label>
+            <input id="f-dex" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().dexAte ?? ''" (input)="mudarFiltro('dexAte', $any($event.target).value)" />
+          </div>
+          <div class="mini">
+            <label for="f-int">Int exigida até</label>
+            <input id="f-int" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().intAte ?? ''" (input)="mudarFiltro('intAte', $any($event.target).value)" />
+          </div>
+          <div class="mini">
+            <label for="f-ilvl">Item level mínimo</label>
+            <input id="f-ilvl" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().ilvlMin ?? ''" (input)="mudarFiltro('ilvlMin', $any($event.target).value)" />
+          </div>
+          <div class="mini">
+            <label for="f-sockets">Sockets mínimo</label>
+            <input id="f-sockets" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().socketsMin ?? ''" (input)="mudarFiltro('socketsMin', $any($event.target).value)" />
+          </div>
+        </div>
+      </details>
+    </fieldset>
+
     @if (aviso().length) {
       <p class="nota">Esta busca também filtra por {{ aviso().join(', ') }}. Isso continua como está.</p>
     }

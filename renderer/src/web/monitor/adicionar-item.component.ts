@@ -4,7 +4,7 @@ import type { MoedaTeto, ResumoMonitor } from '../background/models';
 import { CLASS_TO_CATEGORY } from '../price-check/filters/item-classes';
 import { IconComponent } from '../ui/icon.component';
 import { SelectComponent } from '../ui/select.component';
-import { type AtributoEscolhido, type Catalogo, type DadosTrade, type OpcaoAtributo, type OpcaoTipo, LIMITE_SEM_LOGIN, avisoDoMinimo, complexidade, descreverResto, filtrar, lerConsulta, lerNumero, montarCatalogo, montarConsulta, nomeAutomatico, numero, semTipo } from './adicionar-item';
+import { type AtributoEscolhido, type Catalogo, type DadosTrade, type Filtros, type OpcaoAtributo, type OpcaoTipo, LIMITE_SEM_LOGIN, SEM_FILTROS, avisoDoMinimo, complexidade, descreverResto, filtrar, lerConsulta, lerNumero, montarCatalogo, montarConsulta, nomeAutomatico, numero, semTipo, temMaisFiltros } from './adicionar-item';
 import { type Sugestao, SugestaoComponent } from './sugestao.component';
 
 const MOEDAS = [
@@ -12,6 +12,14 @@ const MOEDAS = [
   { value: 'chaos', label: 'chaos' },
   { value: 'exalted', label: 'exalted' },
 ];
+
+const CORROMPIDO = [
+  { value: 'qualquer', label: 'Tanto faz' },
+  { value: 'nao', label: 'Sem corrompido' },
+  { value: 'sim', label: 'Só corrompido' },
+];
+
+type CampoNumero = Exclude<keyof Filtros, 'corrompido'>;
 
 // O catálogo do site é o mesmo para o app inteiro: monta uma vez por abertura do app (a lista de buscas usa também).
 let guardado: Catalogo | null = null;
@@ -38,6 +46,11 @@ export class AdicionarItemComponent {
   private readonly caixa = viewChild.required<ElementRef<HTMLDialogElement>>('caixa');
 
   protected readonly moedas = MOEDAS;
+  protected readonly corrompidoOpcoes = CORROMPIDO;
+  protected readonly filtros = signal<Filtros>(SEM_FILTROS);
+  // O texto digitado em cada número: "36", "" ou lixo, que a validação aponta ao salvar.
+  protected readonly filtrosTexto = signal<Partial<Record<CampoNumero, string>>>({});
+  protected readonly maisAberto = signal(false);
   protected readonly avisoDoMinimo = avisoDoMinimo;
   protected readonly catalogo = signal<Catalogo | null>(guardado);
   protected readonly carregando = signal(false);
@@ -71,6 +84,9 @@ export class AdicionarItemComponent {
     this.nomeProprio.set(null);
     this.erro.set('');
     this.resto.set({});
+    this.filtros.set(SEM_FILTROS);
+    this.filtrosTexto.set({});
+    this.maisAberto.set(false);
     this.editando.set(busca?.id ?? null);
     this.caixa().nativeElement.showModal();
     if (!this.catalogo()) await this.carregar();
@@ -85,6 +101,9 @@ export class AdicionarItemComponent {
     this.tipo.set(lido.tipo);
     this.atributos.set(lido.atributos);
     this.resto.set(lido.resto);
+    this.filtros.set(lido.filtros);
+    this.filtrosTexto.set(Object.fromEntries(Object.entries(lido.filtros).filter(([k, v]) => k !== 'corrompido' && v !== null).map(([k, v]) => [k, numero(v as number)])));
+    this.maisAberto.set(temMaisFiltros(lido.filtros));
     this.tetoTexto.set(numero(r.data.teto.valor));
     this.moeda.set(r.data.teto.moeda);
     this.nomeProprio.set(r.data.nome);
@@ -129,6 +148,15 @@ export class AdicionarItemComponent {
     this.atributos.update((l) => l.filter((a) => a.chave !== chave));
   }
 
+  protected mudarFiltro(campo: CampoNumero, v: string): void {
+    this.filtrosTexto.update((t) => ({ ...t, [campo]: v }));
+    this.filtros.update((f) => ({ ...f, [campo]: lerNumero(v) }));
+  }
+
+  protected mudarCorrompido(v: string): void {
+    this.filtros.update((f) => ({ ...f, corrompido: v as Filtros['corrompido'] }));
+  }
+
   // Campo vazio volta ao nome automático.
   protected editarNome(v: string): void {
     this.nomeProprio.set(v.trim() ? v : null);
@@ -143,7 +171,10 @@ export class AdicionarItemComponent {
     const teto = lerNumero(this.tetoTexto());
     if (!this.tipo() && !this.atributos().length) return this.erro.set('Escolha o item ou pelo menos um atributo.');
     if (teto === null || !(teto > 0)) return this.erro.set('Diga até quanto você paga.');
-    const consulta = montarConsulta(this.tipo(), this.atributos(), this.resto());
+    // Número que não leu (letra, negativo) não some calado: a busca sairia mais larga do que ele pediu.
+    const ruim = Object.entries(this.filtrosTexto()).find(([k, t]) => String(t ?? '').trim() && !((this.filtros()[k as CampoNumero] ?? -1) >= 0));
+    if (ruim) return this.erro.set('Um dos filtros não é um número. Corrija ou apague o campo.');
+    const consulta = montarConsulta(this.tipo(), this.atributos(), this.resto(), this.filtros());
     // O site recusa busca grande demais para quem não tem login; melhor saber agora do que ver a busca parada na mesa.
     if (complexidade(consulta) > LIMITE_SEM_LOGIN) return this.erro.set('Busca grande demais para o site sem login. Tire um atributo (o Spirit sozinho conta por seis).');
     this.enviando.set(true);

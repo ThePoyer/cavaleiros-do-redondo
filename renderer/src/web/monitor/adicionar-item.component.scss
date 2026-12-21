@@ -114,6 +114,49 @@ dialog {
   }
 }
 
+// Filtros do item: três colunas iguais, para o "Mais filtros" alinhar com a linha de cima.
+.filtros {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 16px;
+  }
+  .mini {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    label,
+    span {
+      color: var(--malha);
+      font-size: var(--fs-sm);
+    }
+    input {
+      height: 36px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  details {
+    margin-top: 8px;
+  }
+  summary {
+    width: fit-content;
+    color: var(--marfim-2);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    & + .grade {
+      margin-top: 8px;
+    }
+  }
+}
+
 .linha {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

@@ -39,6 +39,65 @@ export interface AtributoEscolhido extends OpcaoAtributo {
   min: number | null;
 }
 
+/**
+ * Os filtros do item que não são mod (pedido do grupo em 20/12: "+2 melee pra no máximo lv 36"). Nomes conferidos na lista
+ * oficial do site (`/api/trade2/data/filters`, 20/12/2026). Nulo ou 'qualquer' não filtra.
+ */
+export interface Filtros {
+  nivelAte: number | null;
+  strAte: number | null;
+  dexAte: number | null;
+  intAte: number | null;
+  ilvlMin: number | null;
+  socketsMin: number | null;
+  corrompido: 'qualquer' | 'nao' | 'sim';
+}
+
+export const SEM_FILTROS: Filtros = { nivelAte: null, strAte: null, dexAte: null, intAte: null, ilvlMin: null, socketsMin: null, corrompido: 'qualquer' };
+
+// Cada número: grupo e chave do site, e se a caixa manda o mínimo ou o máximo.
+const NUMEROS: readonly { campo: Exclude<keyof Filtros, 'corrompido'>; grupo: string; chave: string; lado: 'min' | 'max'; rotulo: string }[] = [
+  { campo: 'nivelAte', grupo: 'req_filters', chave: 'lvl', lado: 'max', rotulo: 'pede nível até' },
+  { campo: 'strAte', grupo: 'req_filters', chave: 'str', lado: 'max', rotulo: 'pede Str até' },
+  { campo: 'dexAte', grupo: 'req_filters', chave: 'dex', lado: 'max', rotulo: 'pede Dex até' },
+  { campo: 'intAte', grupo: 'req_filters', chave: 'int', lado: 'max', rotulo: 'pede Int até' },
+  { campo: 'ilvlMin', grupo: 'type_filters', chave: 'ilvl', lado: 'min', rotulo: 'item level' },
+  { campo: 'socketsMin', grupo: 'equipment_filters', chave: 'rune_sockets', lado: 'min', rotulo: 'sockets' },
+];
+
+/** Algum filtro além do nível e do corrompido, que ficam sempre à vista: a caixa abre o "Mais filtros" sozinha. */
+export const temMaisFiltros = (f: Filtros) => [f.strAte, f.dexAte, f.intAte, f.ilvlMin, f.socketsMin].some((n) => n !== null);
+
+/** A linha da lista embaixo do nome: "pede nível até 36", "item level 75+", "sem corrompido". */
+export function descreverFiltros(f: Filtros): string[] {
+  const linhas = NUMEROS.filter((n) => f[n.campo] !== null).map((n) => (n.lado === 'max' ? `${n.rotulo} ${numero(f[n.campo]!)}` : `${n.rotulo} ${numero(f[n.campo]!)}+`));
+  if (f.corrompido === 'nao') linhas.push('sem corrompido');
+  if (f.corrompido === 'sim') linhas.push('só corrompido');
+  return linhas;
+}
+
+/** Tira da consulta os filtros que a caixa mostra. Forma que ela não escreveria (nível com mínimo e máximo) fica no resto. */
+function tirarFiltros(q: Livre): Filtros {
+  const f: Filtros = { ...SEM_FILTROS };
+  for (const n of NUMEROS) {
+    const g = q['filters']?.[n.grupo]?.['filters'];
+    const v = g?.[n.chave];
+    if (!v || typeof v !== 'object') continue;
+    const chaves = Object.keys(v);
+    if (chaves.length === 1 && chaves[0] === n.lado && typeof v[n.lado] === 'number') {
+      f[n.campo] = v[n.lado];
+      delete g[n.chave];
+    }
+  }
+  const misc = q['filters']?.['misc_filters']?.['filters'];
+  const opcao = misc?.['corrupted']?.['option'];
+  if (misc && Object.keys(misc['corrupted'] ?? {}).length === 1 && (opcao === 'true' || opcao === 'false')) {
+    f.corrompido = opcao === 'true' ? 'sim' : 'nao';
+    delete misc['corrupted'];
+  }
+  return f;
+}
+
 export interface Catalogo {
   tipos: OpcaoTipo[];
   atributos: OpcaoAtributo[];
@@ -215,7 +274,7 @@ export function lerNumero(s: string): number | null {
 export const numero = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 
 /** A consulta no formato do site: sempre Instant Buyout, do mais barato para o mais caro. */
-export function montarConsulta(tipo: OpcaoTipo | null, atributos: readonly AtributoEscolhido[], resto: Livre = {}) {
+export function montarConsulta(tipo: OpcaoTipo | null, atributos: readonly AtributoEscolhido[], resto: Livre = {}, extras: Filtros = SEM_FILTROS) {
   const todos: { id: string; value?: { min: number } }[] = [];
   const grupos: { type: 'count'; value: { min: number }; filters: { id: string; value?: { min: number } }[] }[] = [];
   const equipamento: Record<string, { min: number }> = {};
@@ -242,6 +301,13 @@ export function montarConsulta(tipo: OpcaoTipo | null, atributos: readonly Atrib
   const filters: Record<string, unknown> = {};
   if (tipo?.tipo === 'classe' && tipo.categoria) filters['type_filters'] = { filters: { category: { option: tipo.categoria } } };
   if (Object.keys(equipamento).length) filters['equipment_filters'] = { filters: equipamento };
+  for (const n of NUMEROS) {
+    const v = extras[n.campo];
+    if (v === null || !Number.isFinite(v)) continue;
+    const g = ((filters[n.grupo] as Livre | undefined) ??= { filters: {} }) as Livre;
+    g['filters'][n.chave] = { [n.lado]: v };
+  }
+  if (extras.corrompido !== 'qualquer') filters['misc_filters'] = { filters: { corrupted: { option: extras.corrompido === 'sim' ? 'true' : 'false' } } };
   // Grupo vazio não vai: pode contar no limite do site.
   const query: Record<string, unknown> = { status: { option: 'securable' }, stats: [...(todos.length ? [{ type: 'and', filters: todos }] : []), ...grupos], filters };
   if (tipo?.tipo === 'base' && tipo.base) query['type'] = tipo.base;
@@ -272,8 +338,8 @@ export function nomeAutomatico(tipo: OpcaoTipo | null, atributos: readonly Atrib
 
 /** A lista embaixo do nome: o que a busca procura, um por linha, lido do mesmo jeito que a edição lê. */
 export function resumoDaBusca(consulta: unknown, cat: Catalogo): string[] {
-  const { atributos, resto } = lerConsulta(consulta, cat);
-  return [...atributos.map(rotuloComMin), ...descreverResto(resto, cat)];
+  const { atributos, filtros, resto } = lerConsulta(consulta, cat);
+  return [...atributos.map(rotuloComMin), ...descreverFiltros(filtros), ...descreverResto(resto, cat)];
 }
 
 const soMin = (v: unknown): boolean =>
@@ -284,7 +350,7 @@ const minDe = (v: unknown): number | null => (v && typeof (v as Livre)['min'] ==
  * O caminho de volta, para editar: a consulta de uma busca vira item e atributos da caixa. O que a caixa não sabe mostrar
  * fica em `resto` e volta igual no `montarConsulta`: editar e salvar sem mexer em nada devolve a mesma busca.
  */
-export function lerConsulta(corpo: unknown, cat: Catalogo): { tipo: OpcaoTipo | null; atributos: AtributoEscolhido[]; resto: Livre } {
+export function lerConsulta(corpo: unknown, cat: Catalogo): { tipo: OpcaoTipo | null; atributos: AtributoEscolhido[]; filtros: Filtros; resto: Livre } {
   const bruto = corpo && typeof corpo === 'object' && 'query' in (corpo as Livre) ? (corpo as Livre)['query'] : corpo;
   const q: Livre = copia(bruto && typeof bruto === 'object' ? (bruto as Livre) : {});
   delete q['status'];
@@ -353,7 +419,8 @@ export function lerConsulta(corpo: unknown, cat: Catalogo): { tipo: OpcaoTipo | 
   }
   if (sobra.length) q['stats'] = sobra;
   else delete q['stats'];
-  return { tipo, atributos, resto: limpo(q) };
+  const filtros = tirarFiltros(q);
+  return { tipo, atributos, filtros, resto: limpo(q) };
 }
 
 /** Acha na consulta os Charm Slots que o `montarConsulta` escreveu, tira de lá e devolve o total (0: não tem). */

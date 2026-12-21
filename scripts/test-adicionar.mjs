@@ -208,5 +208,51 @@ teste('charm slot: a busca de cinto dele (extra com mínimo 2) abre com o aviso 
   assert.equal(avisoDoMinimo({ ...a, min: null }), '');
 });
 
+// Filtros do item (pedido do grupo em 20/12: "um amuleto com +2 melee skill pra no máximo lv 36").
+const { SEM_FILTROS, descreverFiltros } = await import('../renderer/src/web/monitor/adicionar-item.ts');
+const amuletoMelee = () => [cat.tipos.find((t) => t.tipo === 'classe' && t.rotulo === 'Amulet'), [escolhido(atributo('# to Level of all Melee Skills'), 2)]];
+
+teste('o pedido do grupo: Amulet, +2 Melee Skills e nível exigido até 36, e o processo principal aceita', () => {
+  const [tipo, attrs] = amuletoMelee();
+  const c = montarConsulta(tipo, attrs, {}, { ...SEM_FILTROS, nivelAte: 36 });
+  assert.deepEqual(c.query.filters.req_filters, { filters: { lvl: { max: 36 } } });
+  assert.equal(c.query.filters.type_filters.filters.category.option, 'accessory.amulet');
+  const b = buscaManual({ nome: 'Amulet', teto: { valor: 1, moeda: 'divine' }, consulta: c });
+  assert.deepEqual(b.consulta.query.filters.req_filters, { filters: { lvl: { max: 36 } } });
+  assert.deepEqual(resumoDaBusca(c, cat), ['+2 to Level of all Melee Skills', 'pede nível até 36']);
+});
+
+teste('todos os filtros vão no formato do site e voltam iguais ao abrir para editar', () => {
+  const [tipo, attrs] = amuletoMelee();
+  const f = { nivelAte: 36, strAte: 50, dexAte: 60, intAte: 70, ilvlMin: 75, socketsMin: 2, corrompido: 'nao' };
+  const c = montarConsulta(tipo, attrs, {}, f);
+  assert.deepEqual(c.query.filters.req_filters, { filters: { lvl: { max: 36 }, str: { max: 50 }, dex: { max: 60 }, int: { max: 70 } } });
+  assert.deepEqual(c.query.filters.type_filters.filters.ilvl, { min: 75 });
+  assert.deepEqual(c.query.filters.equipment_filters, { filters: { rune_sockets: { min: 2 } } });
+  assert.deepEqual(c.query.filters.misc_filters, { filters: { corrupted: { option: 'false' } } });
+  const lido = lerConsulta(c, cat);
+  assert.deepEqual(lido.filtros, f);
+  assert.deepEqual(lido.resto, {}, 'filtro da caixa vazou para o aviso de "também filtra"');
+  assert.equal(canon(montarConsulta(lido.tipo, lido.atributos, lido.resto, lido.filtros)), canon(c));
+  assert.deepEqual(descreverFiltros({ ...SEM_FILTROS, corrompido: 'sim' }), ['só corrompido']);
+  assert.deepEqual(montarConsulta(tipo, attrs, {}, { ...SEM_FILTROS, corrompido: 'sim' }).query.filters.misc_filters, { filters: { corrupted: { option: 'true' } } });
+});
+
+teste('sem filtro nenhum, a consulta é a mesma de antes', () => {
+  const [tipo, attrs] = amuletoMelee();
+  assert.equal(canon(montarConsulta(tipo, attrs, {}, SEM_FILTROS)), canon(montarConsulta(tipo, attrs)));
+  assert.equal(montarConsulta(tipo, attrs).query.filters.req_filters, undefined);
+});
+
+teste('filtro de site que a caixa não escreveria (nível de 20 a 40) fica no aviso, intocado', () => {
+  const [tipo, attrs] = amuletoMelee();
+  const c = montarConsulta(tipo, attrs, { filters: { req_filters: { filters: { lvl: { min: 20, max: 40 } } }, misc_filters: { filters: { corrupted: { option: 'false' }, mirrored: { option: 'false' } } } } });
+  const lido = lerConsulta(c, cat);
+  assert.equal(lido.filtros.nivelAte, null);
+  assert.equal(lido.filtros.corrompido, 'nao');
+  assert.deepEqual(lido.resto.filters.req_filters, { filters: { lvl: { min: 20, max: 40 } } });
+  assert.equal(canon(montarConsulta(lido.tipo, lido.atributos, lido.resto, lido.filtros)), canon(c));
+});
+
 console.log(`adicionar item: ${feitos - erros} de ${feitos} testes passaram.`);
 if (erros) process.exit(1);
