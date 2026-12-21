@@ -4,9 +4,22 @@
       <h2>Comparar por</h2>
       <button class="link-btn" (click)="state.maisFiltros.set(!state.maisFiltros())" [attr.aria-expanded]="state.maisFiltros()">{{ state.maisFiltros() ? 'Menos filtros' : 'Mais filtros' }}</button>
     </div>
+    @if (grupos().size > 1) {
+      <p class="legenda" aria-hidden="true">
+        @if (grupos().has('mod')) {
+          <span class="g-mod">mod do item</span>
+        }
+        @if (grupos().has('total')) {
+          <span class="g-total">total</span>
+        }
+        @if (grupos().has('base')) {
+          <span class="g-base">base e runa</span>
+        }
+      </p>
+    }
     <ul>
       @for (s of mostrados(); track s.key + s.text) {
-        <li [class.on]="s.enabled">
+        <li [class.on]="s.enabled" [class]="'g-' + grupo(s)">
           <button class="marca" role="checkbox" [attr.aria-checked]="s.enabled" (click)="alternar(s)">
             <span class="caixa" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 6.3 5 8.7l4.6-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             <span class="mod">

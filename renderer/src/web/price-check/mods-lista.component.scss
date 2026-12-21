@@ -60,13 +60,49 @@ li {
   }
 }
 
+// Três grupos, cada um com o tom desmarcado e o marcado: o mod do item fica no neutro de sempre, o total puxa para o
+// celeste do app e o que vem da base ou da runa para o âmbar. A legenda acima da lista diz o que cada cor é.
+.g-mod {
+  --tom: var(--malha);
+  --tom-on: var(--marfim);
+}
+.g-total {
+  --tom: color-mix(in srgb, var(--celeste) 60%, var(--malha));
+  --tom-on: var(--celeste-claro);
+}
+.g-base {
+  --tom: color-mix(in srgb, var(--espera) 55%, var(--malha));
+  --tom-on: color-mix(in srgb, var(--espera) 70%, var(--marfim));
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 12px;
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--tom-on);
+    &::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+  }
+}
+
 .mod {
-  color: var(--malha);
+  color: var(--tom, var(--malha));
   b {
     font-weight: 500;
   }
   .on & {
-    color: var(--marfim);
+    color: var(--tom-on, var(--marfim));
     b {
       font-weight: 600;
     }

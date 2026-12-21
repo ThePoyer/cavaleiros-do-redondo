@@ -41,6 +41,18 @@ export class ModsListaComponent {
   protected readonly guardados = computed(() => Math.max(0, this.lista().length - this.corte()));
   protected readonly marcados = computed(() => this.lista().filter((s) => s.enabled).length);
 
+  /**
+   * As três cores da lista (pedido dele em 21/12): o mod que o item rolou fica na cor normal; o número somado (DPS, defesa,
+   * crit, pseudo) e o que vem da base ou do encaixe (implicit, rune, enchant, skill da base) ganham cor própria.
+   */
+  protected grupo(s: StatFilter): 'mod' | 'total' | 'base' {
+    if (s.kind !== 'stat' || s.tag === 'pseudo' || s.tag === 'property') return 'total';
+    if (s.tag === 'implicit' || s.tag === 'rune' || s.tag === 'enchant' || s.tag === 'skill') return 'base';
+    return 'mod';
+  }
+
+  protected readonly grupos = computed(() => new Set(this.mostrados().map((s) => this.grupo(s))));
+
   protected origem(s: StatFilter): string {
     return s.origin === 'corrupted' ? 'Corrupted' : (ORIGEM[s.origin ?? s.tag] ?? '');
   }
