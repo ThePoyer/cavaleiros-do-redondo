@@ -318,7 +318,13 @@ if (!trade) {
     assert.equal(by('Adds 96 to 151 Fire Damage').value, 123.5);
     assert.deepEqual(p.unmatched, []);
     assert.equal(p.canBase, false);
-    assert.deepEqual(p.stats.filter((s) => s.enabled).map((s) => s.propKey), ['dps', 'edps']);
+    // Desde 22/12 (pedido dele): marcados só os prefixos e sufixos, e a linha de dano que o DPS somava aparece.
+    const ligados = p.stats.filter((s) => s.enabled);
+    assert.ok(ligados.length && ligados.every((s) => s.kind === 'stat' && s.tag !== 'pseudo' && s.tag !== 'implicit' && s.tag !== 'rune'), JSON.stringify(ligados.map((s) => s.text)));
+    assert.ok(p.stats.filter((s) => s.kind === 'prop').every((s) => !s.enabled), 'DPS e propriedades começam desmarcados');
+    const fis = by('179% increased Physical Damage');
+    assert.deepEqual([fis.enabled, !!fis.hidden], [true, false], 'linha de dano físico some atrás do DPS');
+    assert.equal(by('+2 to Level of all Attack Skills').enabled, true, 'mod criado também é sufixo do item');
   });
 
   test('Headhunter: único sem pseudo; 5 mods com faixa (mais de 3) ficam todos desligados como no EE2', () => {
@@ -385,11 +391,11 @@ if (!trade) {
     assert.ok(p.stats.length && p.stats.every((s) => !s.enabled));
   });
 
-  test('anoint no anel (linha sintética no anel real): barato desligado e oculto; Isolation/Ferocity/Contempt ligado; corrompido não muda', () => {
+  test('anoint no anel (linha sintética no anel real): barato oculto; Isolation/Ferocity/Contempt à vista, desmarcado desde 22/12; corrompido não muda', () => {
     const anointed = (name, extra = '') => buildPlan(parseItem(byName('items/breach-ring.txt').replace('--------\n{ Implicit', `--------\nAllocates ${name} (enchant)\n--------\n{ Implicit`) + extra), data, BROAD);
     const a = (p) => p.stats.find((s) => /^Allocates/.test(s.text));
     assert.deepEqual([a(anointed('Grit')).enabled, a(anointed('Grit')).hidden], [false, true]);
-    assert.deepEqual([a(anointed('Sniper')).enabled, !!a(anointed('Sniper')).hidden], [true, false]);
+    assert.deepEqual([a(anointed('Sniper')).enabled, !!a(anointed('Sniper')).hidden], [false, false]);
     assert.ok(!a(anointed('Grit', '\n--------\nCorrupted')).hidden, 'item que não muda mais: anoint fica visível');
   });
 

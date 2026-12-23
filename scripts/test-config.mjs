@@ -140,10 +140,12 @@ async function load(stored) {
 
 {
   const { cfg, sets } = await load(null);
-  same(cfg.hotkeys, { priceCheck: 'F2', regexMenu: 'F6', templo: 'F4', openApp: 'F9' }, 'primeira vez: teclas padrão');
+  same(cfg.hotkeys, { priceCheck: 'F2', regexMenu: 'F6', templo: 'F4', ritual: 'F3', moedas: 'F5', openApp: 'F9' }, 'primeira vez: teclas padrão');
   ok(cfg.regex.saved.length === 4 && cfg.regex.seeded, 'primeira vez: quatro buscas de exemplo');
   ok(cfg.price.listing === 'available', 'preço compara com Instant Buyout e online');
   ok(cfg.templo.objetivo === 'farm', 'guia do templo começa no farm');
+  ok(cfg.templo.arvore === 'incompleta', 'árvore do templo começa incompleta (sala até III)');
+  same(cfg.moedas, { mostrar: 1, contorno: 10 }, 'moedas: aparece com 1 chaos, contorno com 10');
   ok(sets.length === 1, 'primeira vez: grava uma vez');
   ok(new Set(Object.values(DEFAULT_CONFIG.hotkeys)).size === Object.keys(DEFAULT_CONFIG.hotkeys).length, 'nenhuma tecla padrão repetida');
   ok(!Object.values(DEFAULT_CONFIG.hotkeys).some((k) => /^ctrl\+d$/i.test(k)), 'Ctrl+D é do Discord dele');
@@ -156,8 +158,41 @@ async function load(stored) {
 }
 {
   const { cfg } = await load({ hotkeys: { priceCheck: 'Alt+X', regexMenu: 42 }, monitor: 'quebrado', overlay: { scale: 'grande' }, regex: { saved: [], seeded: true } });
-  same(cfg.hotkeys, { priceCheck: 'Alt+X', regexMenu: 'F6', templo: 'F4', openApp: 'F9' }, 'tipo errado volta ao padrão, o certo fica');
+  same(cfg.hotkeys, { priceCheck: 'Alt+X', regexMenu: 'F6', templo: 'F4', ritual: 'F3', moedas: 'F5', openApp: 'F9' }, 'tipo errado volta ao padrão, o certo fica');
   ok(cfg.monitor.volume === 0.5 && cfg.overlay.scale === 1, 'seção quebrada volta ao padrão');
+}
+{
+  // Versão 1 (em português): muda a língua e o nome dos exemplos; o que ele escreveu ou renomeou fica.
+  const { cfg } = await load({ version: 1, ui: { lang: 'pt-BR', gameNames: 'en' }, regex: { seeded: true, saved: [{ id: 'seed-ms', name: 'Botas com velocidade de movimento', category: 'Vendedor', variants: ['x'], fav: true }, { id: 'seed-res', name: 'Minhas resistências', category: 'Vendedor', variants: ['y'] }, { id: 'meu', name: 'Lobo: Talisman com dano', category: '', variants: ['z'] }] } });
+  same([cfg.version, cfg.ui.lang], [2, 'en'], 'versão 2: em inglês');
+  same(cfg.regex.saved.map((s) => [s.name, s.category, !!s.fav]), [['Boots with movement speed', 'Vendor', true], ['Minhas resistências', 'Vendedor', false], ['Lobo: Talisman com dano', '', false]], 'só o exemplo intocado muda de nome');
+  const de = await load({ ...cfg, ui: { ...cfg.ui, gameNames: 'pt' } });
+  ok(de.cfg.ui.lang === 'en' && de.cfg.ui.gameNames === 'pt', 'a língua dos nomes do jogo não é mexida');
+}
+{
+  // A troca de nome do app traz os dados da pasta antiga, uma vez só, sem tocar nela.
+  const { trazerDados, NOME_ANTIGO } = require('../main/src/app/mudanca.cjs');
+  const appData = fs.mkdtempSync(path.join(tmpRoot, 'roaming-'));
+  const nova = path.join(appData, 'PoE2 Round Radar');
+  const antiga = path.join(appData, NOME_ANTIGO);
+  ok(trazerDados(appData, nova) === 0 && !fs.existsSync(nova), 'sem a pasta antiga, nada acontece');
+  fs.mkdirSync(antiga);
+  fs.writeFileSync(path.join(antiga, 'config.json'), '{"a":1}');
+  fs.writeFileSync(path.join(antiga, 'monitor.json'), '{"buscas":[]}');
+  fs.writeFileSync(path.join(antiga, 'trade-block.json'), '{"until":5}');
+  fs.writeFileSync(path.join(antiga, 'debug.log'), 'x');
+  ok(trazerDados(appData, nova) === 3, 'traz ajustes, buscas e o castigo do site');
+  same(fs.readdirSync(nova).sort(), ['config.json', 'monitor.json', 'trade-block.json'], 'o registro não vem');
+  same(fs.readdirSync(antiga).length, 4, 'a pasta antiga fica inteira');
+  fs.writeFileSync(path.join(nova, 'config.json'), '{"a":2}');
+  ok(trazerDados(appData, nova) === 0 && fs.readFileSync(path.join(nova, 'config.json'), 'utf8') === '{"a":2}', 'segunda abertura não sobrescreve');
+}
+{
+  // Config de antes da opção da árvore: o objetivo fica, a árvore entra pelo padrão.
+  const { cfg } = await load({ templo: { objetivo: 'atziri' } });
+  ok(cfg.templo.objetivo === 'atziri' && cfg.templo.arvore === 'incompleta', 'config velha: objetivo fica, árvore entra incompleta');
+  same(cfg.moedas, { mostrar: 1, contorno: 10 }, 'config velha: os cortes das moedas entram pelo padrão');
+  same((await load({ moedas: { mostrar: 0.5, contorno: 'x' } })).cfg.moedas, { mostrar: 0.5, contorno: 10 }, 'moedas: o valor dele fica, o quebrado volta ao padrão');
 }
 {
   const { svc } = await load(null);

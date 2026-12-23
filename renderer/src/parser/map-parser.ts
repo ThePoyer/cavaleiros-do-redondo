@@ -1,5 +1,5 @@
 import type { ParsedItem } from './item-parser';
-import { MAP_MOD_LABELS, MapModType } from '../web/map-check/map-mods-pt';
+import { MAP_MOD_LABELS, type MapModType } from '../web/map-check/map-mods-pt';
 
 export interface MapModDef {
   id: string;

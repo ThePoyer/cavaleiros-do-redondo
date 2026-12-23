@@ -8,7 +8,7 @@ export interface SelectOption {
   image?: string;
 }
 
-const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+const collator = new Intl.Collator('en-US', { sensitivity: 'base', numeric: true });
 
 // Search field with more than 4 options; options sorted unless [sort]="false".
 @Component({
@@ -125,7 +125,13 @@ const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true
     .chev {
       flex: none;
       color: var(--copper-2);
-      transition: transform 0.15s;
+      transition: transform 260ms var(--saida);
+    }
+    @keyframes abre {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
     }
     .open .chev {
       transform: rotate(180deg);
@@ -142,6 +148,7 @@ const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true
       border-radius: var(--raio-card);
       background: var(--chapa-2);
       box-shadow: var(--shadow);
+      animation: abre 200ms var(--saida);
       li {
         display: flex;
         align-items: center;

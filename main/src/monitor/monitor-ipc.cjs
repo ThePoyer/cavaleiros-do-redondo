@@ -69,7 +69,7 @@ function aoAchar({ busca, itens, jaEstavam }) {
   monitorWindow.avisar({ busca, itens: ordem.slice(0, 3), total: itens.length, jaEstavam }, som()).catch((err) => dlog('monitor: aviso falhou', { msg: err.message }));
   // Com o jogo na frente, o quadro basta. Fora dele, aviso do Windows (sem som: o som é o do app).
   if (monitorWindow.jogoNaFrente() || shared.mainWin?.isFocused() || !Notification.isSupported()) return;
-  const n = new Notification({ title: `${itens.length > 1 ? `${itens.length} achados` : 'Achado'}: ${busca.nome}`, body: `${ordem[0].nome || ordem[0].base}, ${precoCurto(ordem[0].preco)}`, silent: true });
+  const n = new Notification({ title: `${itens.length > 1 ? `${itens.length} finds` : 'Found one'}: ${busca.nome}`, body: `${ordem[0].nome || ordem[0].base}, ${precoCurto(ordem[0].preco)}`, silent: true });
   n.on('click', () => mainWindow.showMain('monitor'));
   n.show();
 }
@@ -153,7 +153,7 @@ function registerMonitorIpc() {
     const tetos = opcoes?.tetos && typeof opcoes.tetos === 'object' ? opcoes.tetos : {};
     const buscas = r.buscas.map((b) => {
       const t = b.teto || tetos[b.id];
-      if (!(Number(t?.valor) > 0) || !['exalted', 'chaos', 'divine'].includes(t?.moeda)) throw new CodigoInvalido(`Diga o preço máximo de "${b.nome}".`);
+      if (!(Number(t?.valor) > 0) || !['exalted', 'chaos', 'divine'].includes(t?.moeda)) throw new CodigoInvalido(`Set a maximum price for "${b.nome}".`);
       return { ...b, nome: String(opcoes?.nomes?.[b.id] || b.nome).slice(0, 80), teto: { valor: Number(t.valor), moeda: t.moeda } };
     });
     motor.importar(buscas, { trocar: opcoes?.trocar === true, nome: opcoes?.trocar === true ? r.nome : motor.codigoNome });
@@ -163,7 +163,7 @@ function registerMonitorIpc() {
   ipcMain.handle('monitor:adicionar', responder((entrada) => {
     const b = buscaManual(entrada);
     // O motor corta a lista em 24 sem avisar: aqui a 25ª é recusada com o motivo.
-    if (!motor.buscas.some((x) => x.id === b.id) && motor.buscas.length >= MAX_BUSCAS) throw new CodigoInvalido(`A mesa já tem ${MAX_BUSCAS} buscas. Tire uma antes de pôr outra.`);
+    if (!motor.buscas.some((x) => x.id === b.id) && motor.buscas.length >= MAX_BUSCAS) throw new CodigoInvalido(`You already have ${MAX_BUSCAS} searches. Remove one before adding another.`);
     motor.importar([b], { trocar: false });
     return motor.resumo();
   }));
@@ -172,12 +172,12 @@ function registerMonitorIpc() {
   // A busca inteira, para a caixa de edição (o resumo que a tela recebe não leva a consulta).
   ipcMain.handle('monitor:busca', responder((id) => {
     const b = motor.buscas.find((x) => x.id === String(id));
-    if (!b) throw new CodigoInvalido('Essa busca não está mais na lista.');
+    if (!b) throw new CodigoInvalido('That search is no longer on the list.');
     return { id: b.id, nome: b.nome, slot: b.slot, teto: b.teto, consulta: b.consulta };
   }));
   // A versão editada passa pela mesma limpeza da busca nova e fica no mesmo lugar da lista.
   ipcMain.handle('monitor:editar', responder((id, entrada) => {
-    if (!motor.substituir(String(id), buscaManual(entrada))) throw new CodigoInvalido('Essa busca não está mais na lista.');
+    if (!motor.substituir(String(id), buscaManual(entrada))) throw new CodigoInvalido('That search is no longer on the list.');
     return motor.resumo();
   }));
   ipcMain.handle('monitor:remover', responder((id) => (motor.remover(String(id)), motor.resumo())));
@@ -187,12 +187,12 @@ function registerMonitorIpc() {
   ipcMain.handle('monitor:tirar', responder((chave) => (motor.tirarAchado(String(chave)), motor.resumo())));
   ipcMain.handle('monitor:abrir-achado', responder((chave) => {
     const a = motor.achados.find((x) => x.chave === String(chave));
-    if (!a) throw new Error('Esse achado não está mais na lista.');
+    if (!a) throw new Error('That find is no longer on the list.');
     return abrir(linkDoAchado(a));
   }));
   ipcMain.handle('monitor:abrir-busca', responder((id) => {
     const b = motor.buscas.find((x) => x.id === String(id));
-    if (!b) throw new Error('Essa busca não está mais na lista.');
+    if (!b) throw new Error('That search is no longer on the list.');
     return abrir(linkDaBusca(b));
   }));
   ipcMain.handle('monitor:copiar-codigo', responder(() => {
@@ -201,8 +201,8 @@ function registerMonitorIpc() {
   }));
   // Ouvir o som e ver o cartão sem esperar um achado de verdade.
   ipcMain.handle('monitor:testar', responder(async () => {
-    const exemplo = { chave: 'teste', id: 'teste', buscaId: 'teste', buscaNome: 'Teste do aviso', nome: 'Gloom Medallion', base: 'Solar Amulet', raridade: 'Rare', icone: '', mods: ['+3 to Level of all Minion Skills', '+15 to Spirit'], defesa: [], ilvl: 76, preco: { valor: 20, moeda: 'chaos' }, div: 0.63, vendedor: '', desde: new Date().toISOString(), novo: true, baixou: false, em: Date.now(), saiuEm: 0, exemplo: true };
-    await monitorWindow.avisar({ busca: { id: 'teste', nome: 'Teste do aviso', porque: '' }, itens: [exemplo], total: 1, jaEstavam: false }, som());
+    const exemplo = { chave: 'teste', id: 'teste', buscaId: 'teste', buscaNome: 'Alert test', nome: 'Gloom Medallion', base: 'Solar Amulet', raridade: 'Rare', icone: '', mods: ['+3 to Level of all Minion Skills', '+15 to Spirit'], defesa: [], ilvl: 76, preco: { valor: 20, moeda: 'chaos' }, div: 0.63, vendedor: '', desde: new Date().toISOString(), novo: true, baixou: false, em: Date.now(), saiuEm: 0, exemplo: true };
+    await monitorWindow.avisar({ busca: { id: 'teste', nome: 'Alert test', porque: '' }, itens: [exemplo], total: 1, jaEstavam: false }, som());
     return true;
   }));
   ipcMain.on('monitor:abrir-app', () => mainWindow.showMain('monitor'));

@@ -7,6 +7,7 @@ export const routes: Routes = [
   { path: 'regex-quick', loadComponent: () => import('./stash-search/quick-regex.component').then((m) => m.QuickRegexComponent) },
   { path: 'monitor-quadro', loadComponent: () => import('./monitor/monitor-quadro.component').then((m) => m.MonitorQuadroComponent) },
   { path: 'templo-quadro', loadComponent: () => import('./templo/templo-quadro.component').then((m) => m.TemploQuadroComponent) },
+  { path: 'precos-tela', loadComponent: () => import('./precos/precos-tela.component').then((m) => m.PrecosTelaComponent) },
   { path: 'templo-casas', loadComponent: () => import('./templo/templo-casas.component').then((m) => m.TemploCasasComponent) },
 
   // Janela principal.

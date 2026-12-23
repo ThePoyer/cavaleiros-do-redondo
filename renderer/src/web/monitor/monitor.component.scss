@@ -47,7 +47,7 @@ aside {
   color: var(--malha);
 }
 
-// Sem nenhuma busca, a mesa fica no meio da janela, com o convite do lado.
+// Sem nenhuma busca, o radar fica no meio da janela, com o convite do lado.
 .vazia {
   display: block;
   aside {
@@ -58,7 +58,7 @@ aside {
     height: 100%;
     padding-bottom: 10vh;
     border: 0;
-    app-tavola {
+    app-radar {
       grid-row: 1 / 3;
     }
     .estado {
@@ -196,6 +196,9 @@ ul {
   margin: 0 -12px;
   border-radius: var(--raio-card);
   border: 1px solid transparent;
+  transition:
+    background 260ms ease,
+    border-color 260ms ease;
   & + li {
     border-top-color: var(--rebite-2);
     border-top-left-radius: 0;

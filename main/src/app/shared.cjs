@@ -7,6 +7,7 @@ module.exports = {
   monitorWin: null,
   temploWin: null,
   temploCasasWin: null,
+  precosWin: null,
 
   trade: null,
   // Main window over the game (opened by its key); minimizes again on a click in the game.

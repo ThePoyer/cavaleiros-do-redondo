@@ -2,7 +2,6 @@
 // Signed-out trade requests share the default session with this window: the player passes the Cloudflare check here.
 const shared = require('../app/shared.cjs');
 const { dlog } = require('../app/debug-log.cjs');
-const { tr } = require('../app/lang.cjs');
 
 const SITE_HOSTS = [/(^|\.)pathofexile\.com$/i, /^challenges\.cloudflare\.com$/i];
 const CHECK_PATH = '/api/trade2/data/leagues';
@@ -86,7 +85,7 @@ function openCheck() {
     height: 700,
     parent,
     backgroundColor: '#181613',
-    title: tr('Verificação do site de trade', 'Trade site check'),
+    title: 'Trade site check',
     autoHideMenuBar: true,
     webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true },
   });

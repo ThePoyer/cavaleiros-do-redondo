@@ -1,28 +1,28 @@
 @if (r(); as m) {
   <div class="pagina" [class.vazia]="vazio()">
     <aside>
-      <app-tavola [buscas]="m.buscas" [atualId]="m.atualId" [checando]="m.checando" [comAchado]="comAchado()" [agora]="store.agora()" [tamanho]="268" [parada]="parada()" [interativa]="true" [escolhida]="escolhida()" (escolher)="escolher($event)" />
+      <app-radar [buscas]="m.buscas" [atualId]="m.atualId" [checando]="m.checando" [comAchado]="comAchado()" [agora]="store.agora()" [tamanho]="268" [parada]="parada()" [interativa]="true" [escolhida]="escolhida()" (escolher)="escolher($event)" />
       <div class="estado" aria-live="polite">
         <h1 [class]="'tom-' + frase()?.tom">{{ frase()?.titulo }}</h1>
         @if (vazio()) {
-          <p>Diga o item, os atributos e até quanto você paga. A ronda olha o site de trade sozinha e avisa quando aparece um dentro do preço.</p>
-          <p>Recebeu um código de importação? Use Importar código.</p>
+          <p>Pick an item, its stats and the most you would pay. The radar keeps sweeping the trade site and tells you when one shows up in range.</p>
+          <p>Got an import code? Use Import code.</p>
         } @else {
           <p>{{ frase()?.detalhe }}</p>
         }
       </div>
       <div class="acoes">
-        <button class="btn" [class.primary]="vazio()" (click)="adicionar().abrir()"><app-icon name="mais" [size]="17" /> Adicionar item</button>
-        <button class="btn" (click)="abrirCaixa()"><app-icon name="colar" [size]="17" /> Importar código</button>
+        <button class="btn" [class.primary]="vazio()" (click)="adicionar().abrir()"><app-icon name="mais" [size]="17" /> Add item</button>
+        <button class="btn" (click)="abrirCaixa()"><app-icon name="colar" [size]="17" /> Import code</button>
         @if (!vazio()) {
-          <button class="btn" (click)="pausar()"><app-icon [name]="m.ligado ? 'pausa' : 'tocar'" [size]="16" /> {{ m.ligado ? 'Pausar' : 'Continuar' }}</button>
+          <button class="btn" (click)="pausar()"><app-icon [name]="m.ligado ? 'pausa' : 'tocar'" [size]="16" /> {{ m.ligado ? 'Pause' : 'Resume' }}</button>
         }
       </div>
       @if (m.estado === 'verificar') {
-        <button class="btn primary" (click)="verificar()">Abrir a verificação do site</button>
+        <button class="btn primary" (click)="verificar()">Open the site check</button>
       }
       @if (m.codigoNome && !vazio()) {
-        <p class="origem">Lista: {{ m.codigoNome }}. <button class="link-btn" (click)="copiarLista()">Copiar o código dela</button></p>
+        <p class="origem">List: {{ m.codigoNome }}. <button class="link-btn" (click)="copiarLista()">Copy its code</button></p>
       }
     </aside>
 
@@ -30,15 +30,15 @@
       <div class="listas">
         <section aria-labelledby="t-achados">
           <div class="topo">
-            <h2 id="t-achados">Achados</h2>
+            <h2 id="t-achados">Finds</h2>
             @if (m.achados.length) {
-              <button class="link-btn" (click)="limpar()">Limpar</button>
+              <button class="link-btn" (click)="limpar()">Clear</button>
             }
           </div>
           @if (m.achados.length) {
             <ul class="achados">
               @for (a of achados(); track a.chave) {
-                <li [class.fora]="a.saiuEm || a.encareceu" [class.novo]="a.em > vistoAntes">
+                <li animate.enter="linha-entra" animate.leave="linha-sai" [class.fora]="a.saiuEm || a.encareceu" [class.novo]="a.em > vistoAntes">
                   @if (a.icone) {
                     <img [src]="a.icone" alt="" width="34" height="34" loading="lazy" />
                   } @else {
@@ -54,31 +54,31 @@
                   <strong>{{ preco(a.preco) }}</strong>
                   <div class="botoes">
                     @if (!a.saiuEm) {
-                      <button class="btn small" (click)="abrirAchado(a)">Abrir no site</button>
+                      <button class="btn small" (click)="abrirAchado(a)">View on site</button>
                     }
-                    <button class="icon-btn" (click)="tirar(a)" title="Tirar da lista" aria-label="Tirar da lista"><app-icon name="fechar" [size]="15" /></button>
+                    <button class="icon-btn" (click)="tirar(a)" title="Remove from the list" aria-label="Remove from the list"><app-icon name="fechar" [size]="15" /></button>
                   </div>
                 </li>
               }
             </ul>
             @if (m.achados.length > 6) {
-              <button class="link-btn" (click)="todos.set(!todos())">{{ todos() ? 'Mostrar só os últimos' : 'Mostrar todos os ' + m.achados.length }}</button>
+              <button class="link-btn" (click)="todos.set(!todos())">{{ todos() ? 'Show only the latest' : 'Show all ' + m.achados.length }}</button>
             }
           } @else {
-            <p class="nada">Nada dentro do teto ainda. Quando entrar, aparece aqui e o aviso toca no jogo.</p>
+            <p class="nada">Nothing in range yet. When something is, it shows up here and you hear it in game.</p>
           }
         </section>
 
         <section aria-labelledby="t-buscas">
-          <h2 id="t-buscas">Buscas</h2>
+          <h2 id="t-buscas">Searches</h2>
           <ul class="buscas">
             @for (b of m.buscas; track b.id) {
-              <li [id]="'busca-' + b.id" [class.escolhida]="escolhida() === b.id" [class.desligada]="!b.ativa">
-                <input type="checkbox" class="toggle" [checked]="b.ativa" (change)="ligarBusca(b, $any($event.target).checked)" [attr.aria-label]="'Ligar a busca ' + b.nome" />
+              <li animate.enter="linha-entra" animate.leave="linha-sai" [id]="'busca-' + b.id" [class.escolhida]="escolhida() === b.id" [class.desligada]="!b.ativa">
+                <input type="checkbox" class="toggle" [checked]="b.ativa" (change)="ligarBusca(b, $any($event.target).checked)" [attr.aria-label]="'Turn on the search ' + b.nome" />
                 <div class="item">
                   <p><b>{{ b.nome }}</b></p>
                   @if (resumos()[b.id]?.length) {
-                    <ul class="filtros" [attr.aria-label]="'O que a busca ' + b.nome + ' procura'">
+                    <ul class="filtros" [attr.aria-label]="'What ' + b.nome + ' looks for'">
                       @for (f of resumos()[b.id]; track $index) {
                         <li>{{ f }}</li>
                       }
@@ -95,15 +95,15 @@
                   </p>
                 </div>
                 <div class="teto">
-                  <label [attr.for]="'teto-' + b.id">Até</label>
+                  <label [attr.for]="'teto-' + b.id">Up to</label>
                   <input [id]="'teto-' + b.id" type="text" inputmode="decimal" [value]="numero(b.teto.valor)" (change)="mudarTeto(b, $event)" />
-                  <app-select [compact]="true" [label]="'Moeda do teto de ' + b.nome" [sort]="false" [options]="moedas" [value]="b.teto.moeda" (valueChange)="mudarMoeda(b, $event)" />
+                  <app-select [compact]="true" [label]="'Currency for ' + b.nome" [sort]="false" [options]="moedas" [value]="b.teto.moeda" (valueChange)="mudarMoeda(b, $event)" />
                 </div>
                 <div class="botoes">
-                  <button class="icon-btn" [class.on]="b.alta" (click)="prioridade(b)" [attr.aria-pressed]="b.alta" [title]="b.alta ? 'Prioridade alta: olho o dobro de vezes. Clique para voltar ao normal' : 'Olhar esta o dobro de vezes'" aria-label="Prioridade alta"><app-icon name="star" [size]="17" /></button>
-                  <button class="icon-btn" (click)="adicionar().abrir(b)" title="Editar esta busca" aria-label="Editar esta busca"><app-icon name="lapis" [size]="16" /></button>
-                  <button class="icon-btn" (click)="abrirBusca(b)" title="Ver esta busca no site" aria-label="Ver esta busca no site"><app-icon name="fora" [size]="16" /></button>
-                  <button class="icon-btn" (click)="remover(b)" title="Tirar da mesa" aria-label="Tirar da mesa"><app-icon name="trash" [size]="16" /></button>
+                  <button class="icon-btn" [class.on]="b.alta" (click)="prioridade(b)" [attr.aria-pressed]="b.alta" [title]="b.alta ? 'High priority: checked twice as often. Click to go back to normal' : 'Check this one twice as often'" aria-label="High priority"><app-icon name="star" [size]="17" /></button>
+                  <button class="icon-btn" (click)="adicionar().abrir(b)" title="Edit this search" aria-label="Edit this search"><app-icon name="lapis" [size]="16" /></button>
+                  <button class="icon-btn" (click)="abrirBusca(b)" title="View this search on the site" aria-label="View this search on the site"><app-icon name="fora" [size]="16" /></button>
+                  <button class="icon-btn" (click)="remover(b)" title="Remove this search" aria-label="Remove this search"><app-icon name="trash" [size]="16" /></button>
                 </div>
               </li>
             }
@@ -117,10 +117,10 @@
 <dialog #caixa aria-labelledby="t-caixa">
   <div class="caixa">
     <div class="topo">
-      <h2 id="t-caixa">Importar código</h2>
-      <button class="icon-btn" (click)="caixa.close()" aria-label="Fechar"><app-icon name="fechar" [size]="17" /></button>
+      <h2 id="t-caixa">Import code</h2>
+      <button class="icon-btn" (click)="caixa.close()" aria-label="Close"><app-icon name="fechar" [size]="17" /></button>
     </div>
-    <label for="codigo">Código de importação, ou o link de uma busca do site de trade</label>
+    <label for="codigo">Import code, or a trade site search link</label>
     <textarea id="codigo" autofocus rows="3" spellcheck="false" autocomplete="off" [value]="colado()" (input)="ler($any($event.target).value)" placeholder="CDR1…"></textarea>
     @if (erro(); as e) {
       <p class="erro" role="alert">{{ e }}</p>
@@ -128,30 +128,30 @@
     @if (previa(); as p) {
       <p class="resumo">
         @if (p.tipo === 'codigo') {
-          <b>{{ p.nome || 'Lista importada' }}</b
-          >, {{ p.buscas.length }} {{ p.buscas.length === 1 ? 'busca' : 'buscas' }} na liga {{ p.liga || p.ligaAtual }}.
+          <b>{{ p.nome || 'Imported list' }}</b
+          >, {{ p.buscas.length }} {{ p.buscas.length === 1 ? 'search' : 'searches' }} in {{ p.liga || p.ligaAtual }}.
         } @else {
-          Busca do site na liga {{ p.liga }}. Dê um nome e diga até quanto você paga.
+          Site search in {{ p.liga }}. Name it and set the most you would pay.
         }
       </p>
       @if (ligaDiferente()) {
-        <p class="erro">Atenção: a liga atual é {{ p.ligaAtual }}. Item não muda de liga.</p>
+        <p class="erro">Careful: the current league is {{ p.ligaAtual }}. Items do not change leagues.</p>
       }
       <ul class="previa">
         @for (b of p.buscas; track b.id) {
           <li>
             @if (p.tipo === 'link') {
-              <input type="text" [value]="nomes()[b.id] ?? b.nome" maxlength="80" aria-label="Nome da busca" (input)="darNome(b.id, $any($event.target).value)" />
+              <input type="text" [value]="nomes()[b.id] ?? b.nome" maxlength="80" aria-label="Search name" (input)="darNome(b.id, $any($event.target).value)" />
             } @else {
               <span>{{ b.nome }}</span>
             }
             @if (b.teto) {
-              <strong>até {{ preco(b.teto) }}</strong>
+              <strong>up to {{ preco(b.teto) }}</strong>
             } @else {
               <span class="teto">
-                <label [attr.for]="'novo-' + b.id">Até</label>
+                <label [attr.for]="'novo-' + b.id">Up to</label>
                 <input [id]="'novo-' + b.id" type="text" inputmode="decimal" (input)="tetoDoLink(b.id, { valor: $any($event.target).value })" />
-                <app-select [compact]="true" label="Moeda" [sort]="false" [options]="moedas" [value]="tetos()[b.id]?.moeda ?? 'divine'" (valueChange)="tetoDoLink(b.id, { moeda: $event })" />
+                <app-select [compact]="true" label="Currency" [sort]="false" [options]="moedas" [value]="tetos()[b.id]?.moeda ?? 'divine'" (valueChange)="tetoDoLink(b.id, { moeda: $event })" />
               </span>
             }
           </li>
@@ -159,15 +159,15 @@
       </ul>
       @if (!vazio()) {
         <fieldset>
-          <legend class="so-leitor">O que fazer com a lista atual</legend>
-          <label><input type="radio" name="modo" [checked]="trocar()" (change)="trocar.set(true)" /> Trocar a lista atual por esta</label>
-          <label><input type="radio" name="modo" [checked]="!trocar()" (change)="trocar.set(false)" /> Juntar com a lista atual</label>
+          <legend class="so-leitor">What to do with your current list</legend>
+          <label><input type="radio" name="modo" [checked]="trocar()" (change)="trocar.set(true)" /> Replace my current list</label>
+          <label><input type="radio" name="modo" [checked]="!trocar()" (change)="trocar.set(false)" /> Add to my current list</label>
         </fieldset>
       }
     }
     <div class="fim">
-      <button class="btn" (click)="caixa.close()">Cancelar</button>
-      <button class="btn primary" [disabled]="!podeMontar()" (click)="montar()">{{ previa()?.tipo === 'link' ? 'Pôr na mesa' : 'Montar a mesa' }}</button>
+      <button class="btn" (click)="caixa.close()">Cancel</button>
+      <button class="btn primary" [disabled]="!podeMontar()" (click)="montar()">{{ previa()?.tipo === 'link' ? 'Add search' : 'Start watching' }}</button>
     </div>
   </div>
 </dialog>

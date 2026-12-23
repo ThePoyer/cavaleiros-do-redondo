@@ -1,47 +1,51 @@
-# Cavaleiros do Redondo
+# PoE2 Round Radar
 
-Overlay de Path of Exile 2 feito para o grupo do Discord Cavaleiros do Redondo. Ele diz por quanto anunciar um item, vigia o mercado atrás do que você procura e mostra onde pôr cada carta no Atziri's Temple.
+An overlay for Path of Exile 2. It suggests a price for the item under your mouse, watches the trade site for the things you want, and helps with the Atziri's Temple, rituals and the currency in your stash.
 
-O app partiu do [Guia do Exilado](https://github.com/zahduk/guia-do-exilado), que é MIT. A leitura do item, o price check, o regex e as janelas por cima do jogo vêm de lá. Os créditos completos estão no `NOTICE.md`.
+It was called Cavaleiros do Redondo until version 0.2. If you used that one, your searches and settings come along the first time you open this one.
 
-## Baixar
+It is built on [Guia do Exilado](https://github.com/zahduk/guia-do-exilado) (MIT). The item reader, the price check, the regex tools and the windows over the game come from there. Full credits are in `NOTICE.md`.
 
-Na página de [Releases](https://github.com/ThePoyer/cavaleiros-do-redondo/releases), baixe o zip da versão mais nova, descompacte numa pasta sua e abra o `Cavaleiros do Redondo.exe`. Não precisa instalar. Para atualizar, apague a pasta velha e descompacte a nova. As buscas e os ajustes ficam em `%APPDATA%\Cavaleiros do Redondo` e não se perdem.
+## Download
 
-O programa não tem assinatura digital, e por isso o Windows mostra a tela azul "O Windows protegeu o computador" na primeira vez. Clique em **Mais informações** e depois em **Executar assim mesmo**.
+Get the zip from the [Releases](https://github.com/ThePoyer/poe2-round-radar/releases) page, unzip it to a folder of your own and open `PoE2 Round Radar.exe`. There is nothing to install. To update, delete the old folder and unzip the new one. Your searches and settings live in `%APPDATA%\PoE2 Round Radar`, so they stay.
 
-## Teclas
+The app is not signed, so Windows shows a blue "Windows protected your PC" screen the first time. Click **More info**, then **Run anyway**.
 
-As teclas só respondem com o jogo em foco. Deixe o jogo em janela sem borda (Windowed Fullscreen): em tela cheia exclusiva o F4 não enxerga a tela. O F2 lê o item com o cliente em inglês ou em português.
+## Hotkeys
 
-- **F2:** preço do item embaixo do mouse. No topo vem o preço recomendado para anunciar, com a venda rápida e o preço com paciência ao lado. Os mods que mais pesam no preço já vêm marcados.
-- **F4:** com o Temple Console aberto e o mouse fora do tabuleiro, lê o templo e diz a ordem: o número da lista é o mesmo da casa no tabuleiro. Em Ajustes, na parte Templo, você escolhe se o guia monta para farmar ou para chegar na Atziri. Apertar de novo relê a tela, e Esc fecha.
-- **F6:** menu de regex para o vendedor e o baú.
-- **F9:** abre e fecha a janela do app.
+They only work while the game is in front. Run the game in Windowed Fullscreen: in exclusive fullscreen the keys that read the screen see nothing. Every key can be changed in Settings.
 
-## Monitor de mercado
+- **F2** prices the item under your mouse. The big number is what to list it for, with a fast price and a patient price next to it. The mods that matter most are already checked. Works with the game in English or Portuguese.
+- **F3** works on the ritual Favours window. It prices the Omens, currency and uniques, and suggests the next step: take, defer, reroll or offer to the King.
+- **F4** reads the Temple Console and shows where each card goes. In Settings you choose between farming and reaching Atziri.
+- **F5** prices the currency in your stash and inventory and adds up the tab. You choose from which price a label shows up and from which one it gets an outline.
+- **F6** opens your saved regex searches for vendors, the stash and maps.
+- **F9** opens and closes the app window.
 
-Na aba Monitor, **Adicionar item** monta uma busca com o item, os atributos que você quer (com mínimo) e quanto você topa pagar. Em **Importar código** você cola o link de uma busca do site de trade, ou o código que alguém do grupo copiou da mesa dele. Enquanto o jogo está aberto, o app repete as buscas no site e toca um som baixo quando aparece anúncio novo dentro do preço.
+For F3, F4 and F5, move the mouse off the items first, because the game tooltip covers them. Press the key again to read the screen again. Esc closes.
 
-## O que o F4 lê
+## The radar
 
-Só a tela do jogo, e só quando você aperta a tecla. Ele reconhece as salas, as cartas e os medalhões pelo desenho, não guarda a imagem e não manda nada para fora. A ordem das cartas é uma estimativa, porque ninguém publicou quanto cada sala dropa. Medalhão de sala, de cadeado e de tier só se usa no console de fora, antes de abrir o templo: no console do Architect o jogo não deixa, e o quadro avisa.
+In the Monitor tab, **Add item** builds a search from an item, the stats you want and the most you would pay. **Import code** takes a trade site link, or a code someone copied from their own list. While the game is open, the app goes through your searches on the trade site and plays a soft sound when a new listing shows up in range.
 
-## Sobre a conta
+## Your account
 
-O app não entra na sua conta, não compra, não viaja para hideout e não aperta tecla no jogo por você. Cada tecla faz uma busca e respeita o limite do site de trade. Mesmo assim a GGG não aprova ferramenta de terceiro nenhuma, então o uso é por sua conta.
+The app does not read the game's memory, log in to your account, buy anything, travel to a hideout or press keys for you. The one exception is the clipboard: F2 copies the item and F6 pastes the search you picked. The screen is only read when you press F3, F4 or F5, and the picture is never saved or sent. Searches stay within the trade site limits. Still, GGG does not approve any third-party tool, so using it is your call.
 
-## Para quem quer mexer no código
+The ritual and temple guides are estimates. Nobody has published how much each temple room drops, and the ritual costs come from the community wiki.
 
-Precisa do Node 22.22 ou do 24.15 em diante.
+## Building it
+
+You need Node 22.22, or 24.15 and later.
 
 ```
 npm ci
-npm run app:novo   # compila e abre
+npm run app:novo   # builds and opens
 npm test
-npm run dist       # gera o app em release/win-unpacked
+npm run dist       # puts the app in release/win-unpacked
 ```
 
-## Licença
+## License
 
-MIT (arquivo `LICENSE`). Path of Exile é marca registrada da Grinding Gear Games, e este projeto não tem ligação com ela.
+MIT, see `LICENSE`. Path of Exile is a trademark of Grinding Gear Games. This project is not affiliated with them.

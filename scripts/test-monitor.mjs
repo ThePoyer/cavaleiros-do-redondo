@@ -319,12 +319,12 @@ await teste('busca recusada pelo site fica marcada e as outras seguem', async ()
   assert.equal(m.motor.estado(), ESTADOS.PROCURANDO);
 });
 
-await teste('busca complexa demais para o site sem login: o aviso diz o que fazer, em português', async () => {
+await teste('busca complexa demais para o site sem login: o aviso diz o que fazer', async () => {
   const m = mundo();
   m.erro = Object.assign(new Error('Query is too complex. Please reduce the amount of filters used.\nLogging in will increase this limit.'), { status: 400 });
   m.motor.importar([busca('grande', 1)]);
   await m.passar(5 * SEG);
-  assert.match(m.motor.resumo().buscas[0].problema, /grande demais.*lápis/);
+  assert.match(m.motor.resumo().buscas[0].problema, /too big.*pencil/);
 });
 
 await teste('todas recusadas: não diz que está procurando', async () => {

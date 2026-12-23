@@ -5,7 +5,7 @@ import http from 'node:http';
 import path from 'node:path';
 
 const raiz = path.resolve(import.meta.dirname, '..');
-const telas = path.join(raiz, 'dist', 'cavaleiros-do-redondo', 'browser');
+const telas = path.join(raiz, 'dist', 'poe2-round-radar', 'browser');
 const demo = path.join(raiz, '.teste', 'demo');
 const porta = Number(process.argv[2]) || 4390;
 const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };

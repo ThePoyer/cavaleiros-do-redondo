@@ -8,8 +8,8 @@ const gameFocus = require('../shortcuts/game-focus.cjs');
 const overlays = require('./overlays.cjs');
 
 // Kept in step with --elmo in renderer/src/assets/styles.scss.
-const BACKGROUND = '#15181c';
-const SYMBOLS = '#a7abb0';
+const BACKGROUND = '#0e1114';
+const SYMBOLS = '#98a2a8';
 
 function showMainOverGame() {
   if (!shared.mainWin) return;
@@ -54,7 +54,7 @@ function warnTrayOnce() {
   shared.config.ui = { ...(shared.config.ui || {}), avisouBandeja: true };
   shared.configStore.write(shared.config);
   overlays.broadcastConfig();
-  new Notification({ title: APP_NAME, body: 'Continuo aberto aqui perto do relógio. Para fechar de vez, clique com o botão direito no ícone e escolha Sair.', silent: true }).show();
+  new Notification({ title: APP_NAME, body: 'Still running here by the clock. To close it for good, right-click the icon and pick Quit.', silent: true }).show();
 }
 
 let overGameAt = 0;

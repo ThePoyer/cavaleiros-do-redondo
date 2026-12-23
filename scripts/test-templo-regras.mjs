@@ -165,9 +165,10 @@ teste('Generator só onde um Path aponta para ele', () => {
   assert.equal(R.cabe(monta(corredor), R.id(5, 7), { sala: 'generator' }), false, 'não tem ponta para o L');
 });
 
-teste('Path novo: basta a ponta da carta virada para o corredor, mesmo contra o lado fechado dele', () => {
-  assert.equal(R.cabe(monta(corredor), R.id(5, 7), { sala: 'path', saidas: ['O'] }), true);
-  assert.equal(R.cabe(monta(corredor), R.id(4, 6), { sala: 'path', saidas: ['S'] }), true);
+// Até 22/12 a regra era "basta a ponta da carta". O jogo recusou a carta contra o lado fechado do corredor (ver "Ponta do corredor").
+teste('Path novo: a ponta da carta precisa encontrar a ponta do corredor', () => {
+  assert.equal(R.cabe(monta(corredor), R.id(5, 7), { sala: 'path', saidas: ['O'] }), false, 'o (4,7) é fechado para o L');
+  assert.equal(R.cabe(monta(corredor), R.id(4, 6), { sala: 'path', saidas: ['S'] }), true, 'o (4,7) tem ponta para o N');
   assert.equal(R.cabe(monta(corredor), R.id(4, 6), { sala: 'path', saidas: ['L', 'O'] }), false);
 });
 
@@ -389,8 +390,8 @@ teste('mouse em cima do tabuleiro: a casa certa; fora dele, nada', () => {
 
 const { nomeNoTabuleiro, usoDoMedalhao } = await import('../renderer/src/web/templo/nomes.ts');
 teste('medalhão em sala posta: o nome que o jogo escreve nela, com a família', () => {
-  assert.equal(usoDoMedalhao({ medalhao: 0, agora: true, sala: 'alchemy_lab', tier: 2 }, 'quipolatl'), 'Chamber of Souls (Alchemy Lab I) sobe para II');
-  assert.equal(usoDoMedalhao({ medalhao: 0, agora: true, sala: 'golem_works', tier: 2 }, 'juatalotli'), 'Automaton Lab (Golem Works II) não cai no próximo fechamento');
+  assert.equal(usoDoMedalhao({ medalhao: 0, agora: true, sala: 'alchemy_lab', tier: 2 }, 'quipolatl'), 'Chamber of Souls (Alchemy Lab I) goes up to II');
+  assert.equal(usoDoMedalhao({ medalhao: 0, agora: true, sala: 'golem_works', tier: 2 }, 'juatalotli'), 'Automaton Lab (Golem Works II) is safe the next time the temple closes');
   assert.equal(nomeNoTabuleiro('legion_barracks', 1), 'Legion Barracks I', 'sem nome de tier, só a família');
 });
 
@@ -460,6 +461,97 @@ teste('Legion Barracks não serve de apoio para outra Spymaster (18/12, 14h40)',
   assert.equal(R.cabe(monta([...corredor, ['garrison', 5, 7]]), R.id(6, 7), { sala: 'spymaster' }), true);
   assert.equal(R.cabe(monta([...corredor, ['legion_barracks', 5, 7], ['spymaster', 6, 7]]), R.id(5, 6), { sala: 'spymaster' }), false);
   assert.equal(R.ligadas(monta([['legion_barracks', 5, 7], ['spymaster', 6, 7]]), R.id(5, 7), 'L', R.id(6, 7)), true);
+});
+
+// --- Árvore do templo (critério em docs/templo-plano.md, "Árvore completa") ----------------------------------------
+const { ARVORE, chances } = require('../main/src/templo/decisor.cjs');
+// A Smithy III com Workshop e energia, e uma sala lida no IV com reforço.
+const comTier = (pecas, i, tier) => {
+  const l = leituraDe(pecas, [], []);
+  Object.assign(l.casas[i], { tier, reforcada: true });
+  return l;
+};
+
+teste('árvore incompleta é o padrão, e valor estranho cai nela', () => {
+  const rota = (g) => g.jogadas.map((j) => `${j.sala} ${j.c},${j.l}`);
+  assert.deepEqual(rota(decidir(L.energia, 'farm', 'xyz')), rota(decidir(L.energia)));
+  assert.equal(decidir(L.energia).arvore, 'incompleta');
+  assert.equal(decidir(L.energia, 'farm', 'completa').arvore, 'completa');
+});
+
+teste("árvore completa: o Quipolatl's leva a Smithy III ao IV; na incompleta, não", () => {
+  const l = leituraDe(smithyIII, [], [med('quipolatl')]);
+  const [u] = uso(decidir(l, 'farm', 'completa'), 'quipolatl', l);
+  assert.deepEqual([u.sala, u.c, u.l, u.tier, !!u.agora], ['smithy', 3, 7, 4, true]);
+  for (const objetivo of ['farm', 'atziri']) {
+    const g = decidir(l, objetivo);
+    for (const x of uso(g, 'quipolatl', l)) assert.ok(!x.tier || x.tier <= 3, `${objetivo}: ${x.sala} ${x.tier}`);
+  }
+});
+
+teste('nenhuma sala passa do III com a árvore incompleta, nem lida no IV', () => {
+  const l = comTier(smithyIII, R.id(3, 7), 4);
+  const t = R.tabuleiro(l.casas);
+  assert.equal(R.calcular(t, R.reforcos(t, 4), 4).tiers[R.id(3, 7)], 4, 'completa: IV');
+  assert.equal(R.calcular(t, R.reforcos(t)).tiers[R.id(3, 7)], 3, 'incompleta: III');
+  for (const n of [...NOMES, 'medalhoes', 'restritas']) {
+    const g = decidir(L[n]);
+    assert.ok(g.jogadas.every((j) => j.tier <= 3 && j.sobe.every((x) => x.tier <= 3)), n);
+    assert.ok((g.usos ?? []).every((u) => !u.tier || u.tier <= 3), n);
+  }
+});
+
+// Não conferido no jogo: Thaumaturge copia o tier da Sacrificial vizinha, então vai ao IV com ela.
+teste('árvore completa: o Thaumaturge segue a Sacrificial IV', () => {
+  const pecas = [['path', 4, 8, 'NSLO'], ['path', 4, 7, 'NSLO'], ['sacrificial_chamber', 3, 7], ['thaumaturge', 2, 7]];
+  const t = R.tabuleiro(comTier(pecas, R.id(3, 7), 4).casas);
+  assert.equal(R.calcular(t, R.reforcos(t, 4), 4).tiers[R.id(2, 7)], 4);
+  assert.equal(R.calcular(t, R.reforcos(t)).tiers[R.id(2, 7)], 3);
+});
+
+teste('árvore completa: a queda por fechamento é 18% menor', () => {
+  assert.ok(Math.abs(ARVORE.completa.queda - 0.11 * 0.82) < 1e-9);
+  const t = R.tabuleiro(leituraDe(smithyIII).casas);
+  const menos = chances(t, ARVORE.completa.queda);
+  chances(t).forEach(([i, p], k) => assert.ok(Math.abs(menos[k][1] - p * 0.82) < 1e-9, String(i)));
+});
+
+teste('árvore completa: toda mão real sai legal, abaixo de 0,5 s', () => {
+  for (const n of [...NOMES, 'medalhoes', 'restritas'])
+    for (const objetivo of ['farm', 'atziri']) {
+      const t0 = performance.now();
+      const g = decidir(L[n], objetivo, 'completa');
+      const ms = performance.now() - t0;
+      legal(L[n], g);
+      assert.ok(ms < 500, `${n} ${objetivo}: ${Math.round(ms)} ms`);
+    }
+});
+
+// --- Ponta do corredor (22/12, 12h15) ---------------------------------------------------------------------------
+// O guia mandou uma carta Path para (1,6), encostada no Path (1,5), e o jogo não deixou: o (1,5) é fechado para baixo (parede dourada
+// atravessando o caminho). Com a carta "<" (N e L) na mão o jogo pintou de verde (3,4) e (3,8) (registro das 15h15m43), contra corredores
+// com a ponta aberta para elas. O print tem o quadro e os números do guia por cima: eles cobrem (1,6), a Smithy (3,6) e o Generator (5,7).
+L.ponta = lerTemplo(lerPng(new URL('./fixtures/templo/ponta-fechada.png', import.meta.url)));
+const casaDe = (leitura, c, l) => leitura.casas.find((x) => x.c === c && x.l === l);
+
+teste('a ponta do corredor sai do desenho: lado fechado tem a parede dourada (22/12)', () => {
+  assert.deepEqual([...casaDe(L.ponta, 1, 5).saidas].sort(), ['N', 'O'], '(1,5) só para cima');
+  for (const [c, l, lado] of [[4, 4, 'O'], [4, 8, 'O'], [4, 3, 'N']]) assert.ok(casaDe(L.ponta, c, l).saidas.includes(lado), `(${c},${l}) ${lado}`);
+});
+
+teste('toda porta lida é ponta aberta, em todo print', () => {
+  for (const [n, leitura] of Object.entries(L))
+    for (const x of leitura.casas) if (x.tipo === 'path') for (const p of x.portas) assert.ok(x.saidas.includes(p), `${n} (${x.c},${x.l}) porta ${p} sem ponta`);
+});
+
+teste('Path novo: a ponta da carta encontra a ponta do corredor; carta "<" só nas verdes do jogo (22/12)', () => {
+  assert.deepEqual(onde(L.ponta, { sala: 'path', saidas: ['N', 'L'] }).sort(), ['3,4', '3,8']);
+  for (const arvore of ['incompleta', 'completa'])
+    for (const objetivo of ['farm', 'atziri']) {
+      const g = decidir(L.ponta, objetivo, arvore);
+      legal(L.ponta, g);
+      assert.ok(!g.jogadas.some((j) => j.sala === 'path' && j.c === 1 && j.l === 6), `${objetivo} ${arvore}: Path em 1,6`);
+    }
 });
 
 console.log(`templo-regras: ${feitos - erros} de ${feitos} testes passaram.`);

@@ -25,11 +25,21 @@ function regexItems() {
     const favs = list.filter((s) => s.fav);
     if (favs.length) list = favs;
   }
-  return list.slice(0, 9).map((s) => ({
+  const itens = list.slice(0, 9).map((s) => ({
     id: String(s.id),
     name: String(s.name || '').slice(0, 60),
     variants: s.variants.filter((v) => typeof v === 'string' && v).slice(0, 10).map((v) => v.slice(0, 500)),
   }));
+  return [...itens, ...mapasProntos()];
+}
+
+/** A busca de cada preset de mapa, que a janela principal deixa pronta na configuração. O primeiro é o preset selecionado lá. */
+function mapasProntos() {
+  const prontas = Array.isArray(shared.config?.mapInfo?.prontas) ? shared.config.mapInfo.prontas : [];
+  return prontas
+    .filter((p) => p && typeof p.nome === 'string' && typeof p.texto === 'string' && p.texto)
+    .slice(0, 6)
+    .map((p, i) => ({ id: 'mapa:' + p.nome, name: p.nome.slice(0, 60), variants: [p.texto.slice(0, 500)], mapa: true, ativo: i === 0 }));
 }
 
 function createRegexWindow() {

@@ -1,22 +1,23 @@
 <header>
-  <app-tavola [buscas]="monitor.resumo()?.buscas ?? []" [agora]="monitor.agora()" [tamanho]="26" [parada]="monitor.resumo()?.estado !== 'procurando'" aria-hidden="true" />
-  <span class="nome">Cavaleiros do Redondo</span>
-  <nav aria-label="Páginas">
+  <app-marca [tamanho]="24" [aceso]="monitor.resumo()?.estado === 'procurando'" />
+  <span class="nome">PoE2 Round Radar</span>
+  <nav aria-label="Pages">
     <a routerLink="/monitor" routerLinkActive="on" ariaCurrentWhenActive="page">
       Monitor
       @if (monitor.porVer(); as n) {
-        <span class="novos" [attr.aria-label]="n + ' achados novos'">{{ n }}</span>
+        <span class="novos" [attr.aria-label]="n + ' new finds'">{{ n }}</span>
       }
+      <i class="linha"></i>
     </a>
-    <a routerLink="/regex" routerLinkActive="on" ariaCurrentWhenActive="page">Regex</a>
-    <a routerLink="/ajustes" routerLinkActive="on" ariaCurrentWhenActive="page">Ajustes</a>
+    <a routerLink="/regex" routerLinkActive="on" ariaCurrentWhenActive="page">Regex<i class="linha"></i></a>
+    <a routerLink="/ajustes" routerLinkActive="on" ariaCurrentWhenActive="page">Settings<i class="linha"></i></a>
   </nav>
-  <dl class="teclas" aria-label="Teclas no jogo">
-    @for (t of [teclas().hotkeys.priceCheck, teclas().hotkeys.regexMenu, teclas().hotkeys.templo, teclas().hotkeys.openApp]; track $index) {
+  <dl class="teclas" aria-label="Hotkeys in game">
+    @for (t of [teclas().hotkeys.priceCheck, teclas().hotkeys.regexMenu, teclas().hotkeys.templo, teclas().hotkeys.ritual, teclas().hotkeys.moedas, teclas().hotkeys.openApp]; track $index) {
       @if (t) {
         <div>
           <dt>{{ t }}</dt>
-          <dd>{{ ['preço', 'regex', 'templo', 'esta janela'][$index] }}</dd>
+          <dd>{{ ['price', 'regex', 'temple', 'ritual', 'currency', 'this window'][$index] }}</dd>
         </div>
       }
     }
@@ -24,9 +25,9 @@
 </header>
 
 @if (ambiente.env()?.gameElevated) {
-  <p class="faixa" role="alert">O jogo está rodando como administrador, então o Windows não me entrega as teclas. Abra o Cavaleiros do Redondo como administrador também.</p>
+  <p class="faixa" role="alert">The game is running as administrator, so Windows does not pass the hotkeys on. Run PoE2 Round Radar as administrator too.</p>
 } @else if (conflito(); as c) {
-  <p class="faixa" role="alert">{{ c }} <a routerLink="/ajustes">Trocar a tecla</a></p>
+  <p class="faixa" role="alert">{{ c }} <a routerLink="/ajustes">Change the key</a></p>
 }
 
 <main>

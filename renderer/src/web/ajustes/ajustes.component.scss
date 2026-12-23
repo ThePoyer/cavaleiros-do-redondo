@@ -6,11 +6,14 @@
 .pagina {
   height: 100%;
   overflow-y: auto;
+  // Reserva o espaço da barra dos dois lados: sem isso ela empurra o centro para a esquerda.
+  scrollbar-gutter: stable both-edges;
   padding: 24px 28px 40px;
 }
 
 .coluna {
   max-width: 720px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 36px;
@@ -35,8 +38,10 @@ h2 {
     display: flex;
     flex-direction: column;
   }
+  // Largura fixa: com texto longo do lado ele encolhia, e as caixas da mesma seção saíam desalinhadas.
   > app-select {
     width: 290px;
+    flex-shrink: 0;
   }
   > input[type='text'] {
     width: 200px;
@@ -63,6 +68,11 @@ label.linha {
   gap: 12px;
   input[type='range'] {
     width: 180px;
+  }
+  .valor {
+    width: 72px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   output {
     min-width: 42px;

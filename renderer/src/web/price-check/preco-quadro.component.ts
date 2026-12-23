@@ -28,27 +28,27 @@ export class PrecoQuadroComponent {
     const r = this.rec();
     if (!r) return '';
     const { chaos } = this.svc.porDivine();
-    if (r.recomendado.moeda === 'divine') return chaos ? `cerca de ${this.svc.num(Math.round(r.recomendado.div * chaos))} chaos` : '';
-    return r.recomendado.div >= 0.1 ? `cerca de ${this.svc.num(r.recomendado.div)} divine` : '';
+    if (r.recomendado.moeda === 'divine') return chaos ? `about ${this.svc.num(Math.round(r.recomendado.div * chaos))} chaos` : '';
+    return r.recomendado.div >= 0.1 ? `about ${this.svc.num(r.recomendado.div)} divine` : '';
   });
 
   protected readonly base = computed(() => {
     const r = this.rec();
     if (!r) return '';
     const total = this.svc.total();
-    const gente = r.vendedores === 1 ? 'Só uma pessoa vende um igual ou melhor' : `${total > r.vendedores ? this.svc.num(total) : r.vendedores} à venda, iguais ou melhores`;
-    if (r.confianca === 'alta') return `${gente}, com preços parecidos.`;
-    if (r.confianca === 'media') return `${gente}, com preços variados.`;
-    return `${gente}. É pouca gente para confiar no número.`;
+    const gente = r.vendedores === 1 ? 'Only one seller has one as good or better' : `${total > r.vendedores ? this.svc.num(total) : r.vendedores} listed, as good or better`;
+    if (r.confianca === 'alta') return `${gente}, at similar prices.`;
+    if (r.confianca === 'media') return `${gente}, at mixed prices.`;
+    return `${gente}. Too few to trust this number.`;
   });
 
   protected readonly avisos = computed(() => {
     const r = this.rec();
     if (!r) return [];
     const out: string[] = [];
-    if (r.quaseNada) out.push('Vale menos de 1 exalted: melhor vender ao mercador ou desencantar.');
-    if (r.iscaIgnorada) out.push('O mais barato acabou de entrar e destoa dos outros. Pode ser erro de digitação, então deixei fora da conta.');
-    if (r.parados >= 2) out.push(`Os três mais baratos estão parados há ${r.parados} dias ou mais. Talvez nem por esse preço venda.`);
+    if (r.quaseNada) out.push('Worth less than 1 exalted: better to vendor or disenchant it.');
+    if (r.iscaIgnorada) out.push('The cheapest one was just listed and is far from the rest. It may be a typo, so it is left out.');
+    if (r.parados >= 2) out.push(`The three cheapest have been listed for ${r.parados} days or more. It may not sell even at this price.`);
     return out;
   });
 

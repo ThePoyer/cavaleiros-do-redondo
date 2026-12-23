@@ -3,7 +3,7 @@ import { bridge } from './bridge';
 import { ConfigService } from './config.service';
 import type { AppConfig, EnvInfo } from './models';
 
-export const NOME_TECLA: Record<keyof AppConfig['hotkeys'], string> = { priceCheck: 'Preço', regexMenu: 'Regex', templo: 'Templo', openApp: 'Abrir o app' };
+export const NOME_TECLA: Record<keyof AppConfig['hotkeys'], string> = { priceCheck: 'Price check', regexMenu: 'Regex', templo: 'Temple', ritual: 'Ritual', moedas: 'Currency', openApp: 'Open the app' };
 
 /** O que o processo principal vê: jogo aberto, teclas que outro programa já pegou, jogo como administrador. */
 @Injectable({ providedIn: 'root' })

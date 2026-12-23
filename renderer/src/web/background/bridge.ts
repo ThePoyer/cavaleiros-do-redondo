@@ -1,6 +1,6 @@
-// Acesso ao processo principal (window.cavaleiros), com um substituto para abrir as telas num navegador comum.
+// Acesso ao processo principal (window.roundRadar), com um substituto para abrir as telas num navegador comum.
 // O substituto só existe para desenho e teste: lê os dados de `demo/` (scripts/servir-demo.mjs) e nunca vai ao site.
-import type { ExiladoBridge, LeituraTemplo, PriceReply, Resposta } from '../../../../ipc/types';
+import type { ExiladoBridge, LeituraPrecos, LeituraTemplo, PriceReply, Resposta } from '../../../../ipc/types';
 import type { AvisoAchado, ResumoMonitor } from './models';
 
 export type * from '../../../../ipc/types';
@@ -25,7 +25,7 @@ function substituto(): ExiladoBridge {
       return null;
     }
   };
-  const soNoApp = { ok: false as const, error: 'Disponível só no aplicativo.' };
+  const soNoApp = { ok: false as const, error: 'Only available in the app.' };
   const preco = async <T>(arquivo: string): Promise<PriceReply<T>> => {
     const data = await demo<T>(arquivo);
     return data === null ? soNoApp : { ok: true, data };
@@ -105,7 +105,7 @@ function substituto(): ExiladoBridge {
       statsPt: async () => soNoApp,
       openCheck: () => {},
       search: async () => {
-        if (param('falha')) return { ok: false, error: param('falha') === 'bloqueio' ? 'O site de trade pediu uma verificação. Abra a verificação, passe por ela e tente de novo.' : 'Aguarde 38 s para pesquisar de novo.', code: param('falha') === 'bloqueio' ? 'blocked' : '', retry: 38 };
+        if (param('falha')) return { ok: false, error: param('falha') === 'bloqueio' ? 'The trade site asked for a check. Open the check, pass it and try again.' : 'Wait 38 s before searching again.', code: param('falha') === 'bloqueio' ? 'blocked' : '', retry: 38 };
         if (param('lento')) await new Promise((r) => setTimeout(r, 60000));
         return preco(`${caso()}-busca.json`);
       },
@@ -138,7 +138,7 @@ function substituto(): ExiladoBridge {
       },
       ler: async (texto) => {
         const d = texto.trim().startsWith('CDR1.') || texto.includes('pathofexile.com') ? await demo<never>(texto.includes('pathofexile.com') ? 'previa-link.json' : 'previa.json') : null;
-        return d ? { ok: true, data: d } : { ok: false, error: 'Isso não é um código de importação nem um link de busca do site de trade.' };
+        return d ? { ok: true, data: d } : { ok: false, error: 'This is not an import code or a trade site search link.' };
       },
       importar: () => mudar((r) => r),
       adicionar: () => mudar((r) => r),
@@ -172,13 +172,19 @@ function substituto(): ExiladoBridge {
       },
       altura: () => {},
     },
+    precos: {
+      onLeitura: (cb) => {
+        void demo<LeituraPrecos>(`precos-${param('caso') || 'currency'}.json`).then((l) => l && cb(l));
+        return () => {};
+      },
+    },
   };
 }
 
 declare global {
   interface Window {
-    cavaleiros?: ExiladoBridge;
+    roundRadar?: ExiladoBridge;
   }
 }
 
-export const bridge: ExiladoBridge = window.cavaleiros ?? substituto();
+export const bridge: ExiladoBridge = window.roundRadar ?? substituto();

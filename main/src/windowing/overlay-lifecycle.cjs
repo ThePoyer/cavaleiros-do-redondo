@@ -4,6 +4,7 @@ const priceWindow = require('./price-window.cjs');
 const regexMenu = require('./regex-menu.cjs');
 const monitorWindow = require('./monitor-window.cjs');
 const templo = require('../templo/templo-janela.cjs');
+const precos = require('../precos/precos-janela.cjs');
 
 // Overlays are made when the game comes to the front and closed after 3 min without it (frees memory for people not playing).
 const COOL_MS = 3 * 60 * 1000;
@@ -28,6 +29,7 @@ function trackGameForOverlays(inGame) {
         if (shared.priceTipWin) shared.priceTipWin.destroy();
       }
       templo.destroyTemploWindow();
+      precos.destruir();
       // The monitor keeps working while the game is open in the background; its window goes only when the game is closed.
       if (shared.gameMissing) monitorWindow.destroyMonitorWindow();
     }, COOL_MS);

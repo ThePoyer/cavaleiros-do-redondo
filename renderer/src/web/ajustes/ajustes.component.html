@@ -1,108 +1,139 @@
 <div class="pagina">
   <div class="coluna">
     <section>
-      <h2>Teclas</h2>
+      <h2>Hotkeys</h2>
       @for (t of teclas; track t.acao) {
         <div class="linha">
           <div>
             <p>{{ t.nome }}</p>
             <p class="diz">{{ t.diz }}</p>
             @if (presas().has(t.acao)) {
-              <p class="ruim">Outro programa já pegou esta tecla. Escolha outra aqui, ou solte a dele.</p>
+              <p class="ruim">Another program already uses this key. Pick a different one here, or free it there.</p>
             }
           </div>
-          <app-hotkey-field [name]="t.acao" [label]="'Tecla de ' + t.nome" />
+          <app-hotkey-field [name]="t.acao" [label]="'Hotkey for ' + t.nome" />
         </div>
       }
     </section>
 
     <section>
-      <h2>Monitor sobre o jogo</h2>
+      <h2>Radar over the game</h2>
       <label class="linha">
         <span>
-          <span>Mostrar o quadro no jogo</span>
-          <span class="diz">A roda do lado esquerdo, que diz se a ronda está andando e mostra os achados.</span>
+          <span>Show the radar in game</span>
+          <span class="diz">The small scope on the left. It shows that scanning is on and lists the finds.</span>
         </span>
         <input type="checkbox" class="toggle" [checked]="cfg().monitor.quadro" (change)="mudar('monitor', { quadro: $any($event.target).checked })" />
       </label>
       <label class="linha">
         <span>
-          <span>Tocar o som quando achar</span>
-          <span class="diz">Duas notas de sino, baixinho. Toca mesmo com o jogo em segundo plano.</span>
+          <span>Play a sound when it finds something</span>
+          <span class="diz">Two soft bell notes. Plays even with the game in the background.</span>
         </span>
         <input type="checkbox" class="toggle" [checked]="cfg().monitor.som" (change)="mudar('monitor', { som: $any($event.target).checked })" />
       </label>
       <div class="linha">
-        <label for="volume">Volume do som</label>
+        <label for="volume">Sound volume</label>
         <span class="junto">
           <input id="volume" type="range" min="0.05" max="1" step="0.05" [disabled]="!cfg().monitor.som" [value]="cfg().monitor.volume" (change)="mudar('monitor', { volume: +$any($event.target).value })" />
           <output>{{ pct(cfg().monitor.volume) }}</output>
-          <button class="btn small" (click)="ouvir()">Ouvir</button>
+          <button class="btn small" (click)="ouvir()">Listen</button>
         </span>
       </div>
       <div class="linha">
         <div>
-          <p>Lugar do quadro</p>
-          <p class="diz">{{ movendo() ? 'Arraste o quadro na tela e clique em Pronto.' : 'Ele começa na esquerda, abaixo dos buffs.' }}</p>
+          <p>Radar position</p>
+          <p class="diz">{{ movendo() ? 'Drag it on the screen and click Done.' : 'It starts on the left, under your buffs.' }}</p>
         </div>
         <span class="junto">
-          <button class="btn small" (click)="lugarPadrao()">Voltar ao padrão</button>
-          <button class="btn small" [class.primary]="movendo()" (click)="mover()">{{ movendo() ? 'Pronto' : 'Mudar de lugar' }}</button>
+          <button class="btn small" (click)="lugarPadrao()">Reset position</button>
+          <button class="btn small" [class.primary]="movendo()" (click)="mover()">{{ movendo() ? 'Done' : 'Move it' }}</button>
         </span>
       </div>
     </section>
 
     <section>
-      <h2>Templo</h2>
+      <h2>Currency in stash and inventory</h2>
       <div class="linha">
         <div>
-          <p>Objetivo do guia</p>
-          <p class="diz">{{ cfg().templo.objetivo === 'atziri' ? 'Leva a linha até o Architect e depois até a Atziri, com o mínimo de salas.' : 'Monta as salas que dão mais moeda.' }}</p>
+          <label for="moeda-mostrar">Show the price from</label>
+          <p class="diz" id="d-moeda-mostrar">Price of a single unit. Cheaper currency gets no label but still counts in the total. Decimals like 0.5 work, and 0 shows everything.</p>
         </div>
-        <app-select label="Objetivo do guia" [sort]="false" [options]="objetivos" [value]="cfg().templo.objetivo" (valueChange)="mudar('templo', { objetivo: $any($event) })" />
+        <span class="junto">
+          <input #mostrar id="moeda-mostrar" class="valor" type="text" inputmode="decimal" autocomplete="off" aria-describedby="d-moeda-mostrar" [value]="cfg().moedas.mostrar" (change)="mudarMoeda('mostrar', mostrar)" />
+          <span>chaos</span>
+        </span>
+      </div>
+      <div class="linha">
+        <div>
+          <label for="moeda-contorno">Highlight with an outline from</label>
+          <p class="diz" id="d-moeda-contorno">Also per unit. 0 turns the outline off. Prices are different early in a league, so review both then.</p>
+        </div>
+        <span class="junto">
+          <input #contorno id="moeda-contorno" class="valor" type="text" inputmode="decimal" autocomplete="off" aria-describedby="d-moeda-contorno" [value]="cfg().moedas.contorno" (change)="mudarMoeda('contorno', contorno)" />
+          <span>chaos</span>
+        </span>
       </div>
     </section>
 
     <section>
-      <h2>Preço</h2>
+      <h2>Temple</h2>
       <div class="linha">
-        <p>Liga</p>
-        <app-select label="Liga" [sort]="false" [options]="ligas()" [value]="cfg().price.league" (valueChange)="mudar('price', { league: '' + $event })" />
+        <div>
+          <p>Guide goal</p>
+          <p class="diz">{{ cfg().templo.objetivo === 'atziri' ? 'Takes the line to the Architect and then to Atziri, with as few rooms as possible.' : 'Builds the rooms that give the most currency.' }}</p>
+        </div>
+        <app-select label="Guide goal" [sort]="false" [options]="objetivos" [value]="cfg().templo.objetivo" (valueChange)="mudar('templo', { objetivo: $any($event) })" />
       </div>
       <div class="linha">
         <div>
-          <p>Quem entra na conta</p>
-          <p class="diz">Os anúncios que o preço recomendado usa.</p>
+          <p>Temple tree</p>
+          <p class="diz">{{ cfg().templo.arvore === 'completa' ? 'With Transcendent Progress: the tier medallion takes a room to IV, and the guide counts on it.' : 'Without Transcendent Progress, no room goes past III.' }}</p>
         </div>
-        <app-select label="Quem entra na conta" [sort]="false" [options]="venda" [value]="cfg().price.listing" (valueChange)="mudar('price', { listing: $any($event) })" />
+        <app-select label="Temple tree" [sort]="false" [options]="arvores" [value]="cfg().templo.arvore" (valueChange)="mudar('templo', { arvore: $any($event) })" />
+      </div>
+    </section>
+
+    <section>
+      <h2>Price check</h2>
+      <div class="linha">
+        <p>League</p>
+        <app-select label="League" [sort]="false" [options]="ligas()" [value]="cfg().price.league" (valueChange)="mudar('price', { league: '' + $event })" />
       </div>
       <div class="linha">
         <div>
-          <label for="conta">Nome da sua conta</label>
-          <p class="diz">Com o número, como aparece no site. Serve só para o seu próprio anúncio não entrar na conta.</p>
+          <p>Listings to use</p>
+          <p class="diz">The listings behind the suggested price.</p>
         </div>
-        <input id="conta" type="text" autocomplete="off" spellcheck="false" placeholder="Conta#1234" [value]="cfg().price.accountName" (change)="mudar('price', { accountName: $any($event.target).value.trim() })" />
+        <app-select label="Listings to use" [sort]="false" [options]="venda" [value]="cfg().price.listing" (valueChange)="mudar('price', { listing: $any($event) })" />
+      </div>
+      <div class="linha">
+        <div>
+          <label for="conta">Your account name</label>
+          <p class="diz">With the number, as shown on the site. Only used to leave your own listings out.</p>
+        </div>
+        <input id="conta" type="text" autocomplete="off" spellcheck="false" placeholder="Account#1234" [value]="cfg().price.accountName" (change)="mudar('price', { accountName: $any($event.target).value.trim() })" />
       </div>
       <label class="linha">
         <span>
-          <span>Devolver o que estava copiado</span>
-          <span class="diz">Ver o preço copia o item. Ligado, o que você tinha copiado antes volta logo depois.</span>
+          <span>Restore what you had copied</span>
+          <span class="diz">A price check copies the item. When on, whatever you had copied comes right back.</span>
         </span>
         <input type="checkbox" class="toggle" [checked]="cfg().price.restoreClipboard" (change)="mudar('price', { restoreClipboard: $any($event.target).checked })" />
       </label>
     </section>
 
     <section>
-      <h2>Tamanho e início</h2>
+      <h2>Size and startup</h2>
       <div class="linha">
-        <label for="escala">Tamanho das janelas no jogo</label>
+        <label for="escala">Size of the in-game windows</label>
         <span class="junto">
           <input id="escala" type="range" min="0.7" max="1.6" step="0.05" [value]="cfg().overlay.scale" (change)="mudar('overlay', { scale: +$any($event.target).value })" />
           <output>{{ pct(cfg().overlay.scale) }}</output>
         </span>
       </div>
       <div class="linha">
-        <label for="escala-app">Tamanho desta janela</label>
+        <label for="escala-app">Size of this window</label>
         <span class="junto">
           <input id="escala-app" type="range" min="0.8" max="1.6" step="0.05" [value]="cfg().ui.appScale ?? 1" (change)="mudar('ui', { appScale: +$any($event.target).value })" />
           <output>{{ pct(cfg().ui.appScale ?? 1) }}</output>
@@ -110,18 +141,18 @@
       </div>
       <label class="linha">
         <span>
-          <span>Abrir junto com o Windows</span>
-          <span class="diz">Fica escondido perto do relógio, pronto para quando o jogo abrir.</span>
+          <span>Start with Windows</span>
+          <span class="diz">Stays hidden by the clock, ready for when the game opens.</span>
         </span>
         <input type="checkbox" class="toggle" [checked]="cfg().window.openWithWindows" (change)="mudar('window', { openWithWindows: $any($event.target).checked })" />
       </label>
     </section>
 
     <section class="sobre">
-      <h2>Sobre</h2>
-      <p>Cavaleiros do Redondo {{ versao() }}. Feito em cima do <button class="link-btn" (click)="abrir('https://github.com/zahduk/guia-do-exilado')">Guia do Exilado</button> (MIT), que usa partes do Exile-UI, do Exiled Exchange 2 e do ExileLens.</p>
-      <p>Não é afiliado à Grinding Gear Games. Não lê a memória do jogo, não entra na sua conta e não compra nada: cada tecla sua faz uma coisa só. A tela só é lida quando você aperta a tecla do templo, e a imagem não é salva nem enviada.</p>
-      <p><button class="link-btn" (click)="abrirDados()">Abrir a pasta de dados</button></p>
+      <h2>About</h2>
+      <p>PoE2 Round Radar {{ versao() }}. Built on <button class="link-btn" (click)="abrir('https://github.com/zahduk/guia-do-exilado')">Guia do Exilado</button> (MIT), which uses parts of Exile-UI, Exiled Exchange 2 and ExileLens.</p>
+      <p>Not affiliated with Grinding Gear Games. It does not read the game's memory, log in to your account or buy anything: each key press does one thing. The screen is only read when you press the temple, ritual or currency key, and the picture is never saved or sent.</p>
+      <p><button class="link-btn" (click)="abrirDados()">Open the data folder</button></p>
     </section>
   </div>
 </div>

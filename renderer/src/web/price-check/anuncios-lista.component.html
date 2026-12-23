@@ -1,14 +1,14 @@
 <section>
   <div class="topo">
-    <h2>À venda agora</h2>
+    <h2>Listed now</h2>
     @if (svc.tradeUrl()) {
-      <button class="link-btn" (click)="state.openTrade()">Ver no site</button>
+      <button class="link-btn" (click)="state.openTrade()">View on site</button>
     }
   </div>
   @if (state.maisFiltros()) {
     <div class="escolhas">
-      <app-select [compact]="true" label="Quem entra na lista" [sort]="false" [options]="venda" [value]="state.listing()" (valueChange)="trocarVenda($event)" />
-      <app-select [compact]="true" label="Data do anúncio" [sort]="false" [options]="datas" [value]="state.plan()?.filters?.listed ?? ''" (valueChange)="trocarData($event)" />
+      <app-select [compact]="true" label="Which listings to show" [sort]="false" [options]="venda" [value]="state.listing()" (valueChange)="trocarVenda($event)" />
+      <app-select [compact]="true" label="Listing date" [sort]="false" [options]="datas" [value]="state.plan()?.filters?.listed ?? ''" (valueChange)="trocarData($event)" />
     </div>
   }
   @if (linhas().length) {
@@ -24,9 +24,9 @@
           </span>
           <span class="extra">
             @if (r.mine) {
-              seu anúncio
+              yours
             } @else if (r.gone) {
-              já vendido
+              sold
             } @else if (svc.normalized(r); as igual) {
               {{ igual }}
             }
@@ -41,10 +41,10 @@
       }
     </ol>
     @if (svc.temMais()) {
-      <button class="link-btn mais" (click)="svc.maisAnuncios()" [disabled]="svc.abrindoMais()">{{ svc.abrindoMais() ? 'Abrindo…' : 'Mostrar mais 10' }}</button>
+      <button class="link-btn mais" (click)="svc.maisAnuncios()" [disabled]="svc.abrindoMais()">{{ svc.abrindoMais() ? 'Loading…' : 'Show 10 more' }}</button>
     }
     @if (svc.simplified()) {
-      <p class="nota">A busca era grande demais para o site. Refiz sem separar mod normal de Fractured, Crafted e Desecrated.</p>
+      <p class="nota">The search was too big for the site. It ran again without telling normal mods from Fractured, Crafted and Desecrated.</p>
     }
   } @else if (esperando()) {
     <ol class="vagas" aria-hidden="true">
@@ -53,6 +53,6 @@
       }
     </ol>
   } @else if (svc.searched() && !svc.error()) {
-    <p class="nota">Nenhum anúncio com esses mods.</p>
+    <p class="nota">Nothing listed with these mods.</p>
   }
 </section>

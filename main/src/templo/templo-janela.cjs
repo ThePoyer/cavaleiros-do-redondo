@@ -2,12 +2,13 @@
 // Tecla do templo: UMA leitura da tela por tecla apertada (regra da GGG para overlay), com o jogo na frente. O retrato fica só
 // na memória: não é salvo nem enviado. As duas janelas (o quadro ao lado e os números em cima das casas) não pegam foco nem mouse:
 // o clique continua sendo do jogo.
-const { BrowserWindow, desktopCapturer, ipcMain, screen } = require('electron');
+const { BrowserWindow, ipcMain, screen } = require('electron');
 const { foregroundInfo, isKeyDown } = require('../app/win32.cjs');
 const shared = require('../app/shared.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const { applyZoom, overlayZoom } = require('../windowing/zoom.cjs');
 const { gameBounds } = require('../windowing/game-place.cjs');
+const { fotoDoJogo } = require('../windowing/foto-do-jogo.cjs');
 const overlays = require('../windowing/overlays.cjs');
 const { lerTemplo, casaSob, ALTURA } = require('./leitor.cjs');
 const { decidir } = require('./decisor.cjs');
@@ -92,31 +93,6 @@ function mouseNaGrade() {
   return casaSob((p.x - jogo.x) * k, (p.y - jogo.y) * k, jogo.width * k);
 }
 
-/** O retrato da tela do jogo, recortado na janela dele. Os nossos quadros saem da foto por um instante. */
-async function retrato() {
-  const jogo = gameBounds();
-  if (!jogo) return null;
-  const tela = screen.getDisplayMatching(jogo);
-  const f = tela.scaleFactor;
-  const nossas = overlays.overlayWindows();
-  for (const w of nossas) w.setContentProtection(true);
-  try {
-    const fontes = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(tela.bounds.width * f), height: Math.round(tela.bounds.height * f) } });
-    const fonte = fontes.find((s) => s.display_id === String(tela.id)) ?? (fontes.length === 1 ? fontes[0] : null);
-    if (!fonte || fonte.thumbnail.isEmpty()) return null;
-    const rect = { x: Math.round((jogo.x - tela.bounds.x) * f), y: Math.round((jogo.y - tela.bounds.y) * f), width: Math.round(jogo.width * f), height: Math.round(jogo.height * f) };
-    const img = fonte.thumbnail.crop(rect);
-    const { width, height } = img.getSize();
-    const data = img.toBitmap();
-    // Tela cheia exclusiva sai toda preta: é falta de foto, não falta de templo.
-    let claro = 0;
-    for (let i = 0; i < data.length; i += 4 * 997) claro = Math.max(claro, data[i], data[i + 1], data[i + 2]);
-    return claro > 12 ? { width, height, data, bgra: true } : null;
-  } finally {
-    for (const w of nossas) if (!w.isDestroyed()) w.setContentProtection(false);
-  }
-}
-
 async function garantir() {
   if (!shared.temploWin) criar();
   if (!shared.temploCasasWin) criarCasas();
@@ -176,15 +152,16 @@ async function tecla() {
       return;
     }
     const t0 = Date.now();
-    const foto = await retrato();
+    const foto = await fotoDoJogo();
     const t1 = Date.now();
     const leitura = foto ? lerTemplo(foto) : null;
     const t2 = Date.now();
-    // Ajustes > Templo. Qualquer outro valor é farm.
+    // Ajustes > Templo. Qualquer outro valor é farm, e árvore incompleta (sala até III).
     const objetivo = shared.config?.templo?.objetivo === 'atziri' ? 'atziri' : 'farm';
-    if (leitura) leitura.objetivo = objetivo;
+    const arvore = shared.config?.templo?.arvore === 'completa' ? 'completa' : 'incompleta';
+    if (leitura) Object.assign(leitura, { objetivo, arvore });
     // Sem carta, o guia ainda diz o que fazer com os medalhões.
-    if (leitura?.aberto && (leitura.cartas.length || leitura.medalhoes.length)) leitura.guia = decidir(leitura, objetivo);
+    if (leitura?.aberto && (leitura.cartas.length || leitura.medalhoes.length)) leitura.guia = decidir(leitura, objetivo, arvore);
     dlog('templo: leitura', foto ? { tela: `${foto.width}x${foto.height}`, foto: t1 - t0, ler: t2 - t1, guia: Date.now() - t2, aberto: leitura.aberto, salas: leitura.salas, cartas: leitura.cartas.length, medalhoes: leitura.medalhoes.length, duvidas: leitura.duvidas, ...(leitura.aberto ? { grade: grade(leitura.casas) } : {}) } : { semFoto: true });
     // Com carta na mão o jogo mostra onde ela cabe: fica no registro para conferir a regra (só casas, nunca a imagem).
     if (leitura?.guia) {
@@ -194,6 +171,7 @@ async function tecla() {
       const usos = (leitura.guia.usos ?? []).map((u) => `${medalhao(u)} ${u.agora ? (u.sala ? `${u.sala} ${u.c},${u.l}` : 'agora') : u.opcional ? 'opcional' : u.porque}`);
       dlog('templo: guia', {
         objetivo,
+        arvore,
         jogadas: leitura.guia.jogadas.map((j) => `${j.medalhao !== undefined ? 'medalhao ' : ''}${j.sala} ${j.c},${j.l}`),
         ...(usos.length ? { usos } : {}),
         // Com carta na mão, a casa verde contra a regra; com medalhão selecionado, as verdes ficam para conferir se o jogo pinta.

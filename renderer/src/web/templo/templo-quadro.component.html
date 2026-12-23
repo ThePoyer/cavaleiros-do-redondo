@@ -1,29 +1,29 @@
 @if (leitura(); as l) {
   <div class="quadro">
     @if (l.mouse) {
-      <h1>Tire o&nbsp;mouse do tabuleiro</h1>
-      <p class="diz">Com o&nbsp;mouse em cima, a&nbsp;dica do jogo cobre as casas e&nbsp;eu leio errado. Leve o&nbsp;mouse para o&nbsp;lado e&nbsp;aperte de&nbsp;novo.</p>
+      <h1>Move the mouse off the board</h1>
+      <p class="diz">The game tooltip covers the tiles and the reading goes wrong. Move the mouse aside and press again.</p>
     } @else if (!l.aberto) {
-      <h1>{{ l.semFoto ? 'Não consegui ver a tela' : 'Não achei o templo na tela' }}</h1>
-      <p class="diz">{{ l.semFoto ? 'O jogo precisa estar em janela sem borda.' : 'Abra o Temple Console, tire o mouse de cima e aperte de novo.' }}</p>
+      <h1>{{ l.semFoto ? 'Could not see the screen' : 'Could not find the temple on screen' }}</h1>
+      <p class="diz">{{ l.semFoto ? 'The game needs to be in borderless window mode.' : 'Open the Temple Console, move the mouse off it and press again.' }}</p>
     } @else {
-      <p class="modo">{{ l.objetivo === 'atziri' ? 'Guia para a Atziri' : 'Guia de farm' }} (muda em Ajustes)</p>
-      <h1>{{ console() ? 'Console do Architect' : jogadas().length ? (comMedalhao() ? 'Faça nesta ordem' : 'Coloque nesta ordem') : l.cartas.length ? 'Nada a colocar agora' : 'Nenhuma carta na mão' }}</h1>
+      <p class="modo">{{ l.objetivo === 'atziri' ? 'Atziri guide' : 'Farm guide' }}, {{ l.arvore === 'completa' ? 'rooms up to IV' : 'rooms up to III' }} (change it in Settings)</p>
+      <h1>{{ console() ? 'Architect console' : jogadas().length ? (comMedalhao() ? 'Do it in this order' : 'Place in this order') : l.cartas.length ? 'Nothing to place right now' : 'No cards in hand' }}</h1>
       @if (l.duvidas) {
-        <p class="aviso">Não reconheci {{ l.duvidas === 1 ? 'um desenho' : l.duvidas + ' desenhos' }} (com ?). Confira antes de colocar.</p>
+        <p class="aviso">{{ l.duvidas === 1 ? 'One picture was' : l.duvidas + ' pictures were' }} not recognised (marked ?). Check before you place.</p>
       }
       @if (run(); as r) {
         <p>{{ r.vai }}</p>
         @if (r.perdeChave) {
-          <p class="aviso">A chave está ligada e a Atziri não: se rodar agora, a chave cai.</p>
+          <p class="aviso">The key is connected and Atziri is not: if you run now, the key falls.</p>
         }
         <p class="diz">{{ r.lembre }}</p>
       }
       @if (jogadas().length && !console()) {
-        <p class="diz">Fez um passo? Aperte a tecla de novo. Esc fecha.</p>
+        <p class="diz">Done with a step? Press the key again. Esc closes.</p>
       }
       @if (l.guia?.cheio) {
-        <p class="aviso">Medalhões em 6 de 6: o próximo que cair se perde.</p>
+        <p class="aviso">Medallions at 6 of 6: the next one that drops is lost.</p>
       }
       <ol class="jogadas">
         @for (c of jogadas(); track c.n) {
@@ -43,10 +43,10 @@
         }
       </ol>
       @if (pelasVerdes()) {
-        <p class="diz">{{ pelasVerdes() }}: usei as casas verdes do jogo.</p>
+        <p class="diz">{{ pelasVerdes() }}: based on the game's green tiles.</p>
       }
 
-      <svg class="mapa" viewBox="0 0 300 260" role="img" [attr.aria-label]="l.salas + ' salas no templo'">
+      <svg class="mapa" viewBox="0 0 300 260" role="img" [attr.aria-label]="l.salas + ' rooms in the temple'">
         @for (c of casas(); track c.c + '-' + c.l) {
           <polygon [attr.points]="losango(c)" [class]="'casa ' + c.tipo" [class.verde]="c.verde" />
         }
@@ -73,7 +73,7 @@
 
       @if (console(); as cs) {
         @if (cs.length) {
-          <h2>Cartas do console</h2>
+          <h2>Console cards</h2>
           <ul>
             @for (c of cs; track c.k) {
               <li [class.ruim]="c.tipo === 'duvida'">
@@ -86,7 +86,7 @@
       }
 
       @if (sobras().length) {
-        <h2>Deixe de fora ({{ sobras().length }})</h2>
+        <h2>Leave out ({{ sobras().length }})</h2>
         <ul>
           @for (c of sobras(); track $index) {
             <li [class.ruim]="c.tipo === 'duvida'">
@@ -106,7 +106,7 @@
       }
 
       @if (l.medalhoes.length) {
-        <h2>Medalhões ({{ l.medalhoes.length }} de 6)</h2>
+        <h2>Medallions ({{ l.medalhoes.length }} of 6)</h2>
         @if (medalhoes().length) {
           <ul>
             @for (m of medalhoes(); track $index) {
@@ -125,11 +125,11 @@
           </ul>
         }
         @if (medalhoesNosPassos()) {
-          <p class="diz">{{ medalhoesNosPassos() === 1 ? 'O outro está' : 'Os outros estão' }} nos passos de cima.</p>
+          <p class="diz">{{ medalhoesNosPassos() === 1 ? 'The other one is' : 'The others are' }} in the steps above.</p>
         }
       }
       @if (l.guia; as g) {
-        <p class="rodape">{{ l.objetivo === 'atziri' ? 'A ordem é estimativa: a queda das salas é sorteio.' : 'A ordem é estimativa, com preços de ' + g.precos + '.' }}</p>
+        <p class="rodape">{{ l.objetivo === 'atziri' ? 'The order is an estimate: which rooms fall is random.' : 'The order is an estimate, with prices from ' + dia(g.precos) + '.' }}</p>
       }
     }
   </div>

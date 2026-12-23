@@ -1,7 +1,6 @@
 'use strict';
 const { app, dialog } = require('electron');
 const path = require('node:path');
-const { tr } = require('../app/lang.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 
 let isReady = false;
@@ -13,10 +12,10 @@ function message(p) {
   const name = path.basename(p.file);
   if (p.kind === 'corrupt') {
     return p.restored
-      ? tr(`O arquivo ${name} estava danificado. O app voltou para a última cópia boa; o arquivo danificado ficou guardado na mesma pasta.`, `The file ${name} was damaged. The app went back to the last good copy; the damaged file was kept in the same folder.`)
-      : tr(`O arquivo ${name} estava danificado e não havia cópia para recuperar. O app começou com o padrão; o arquivo danificado ficou guardado na mesma pasta.`, `The file ${name} was damaged and there was no copy to recover. The app started with the defaults; the damaged file was kept in the same folder.`);
+      ? `The file ${name} was damaged. The app went back to the last good copy; the damaged file was kept in the same folder.`
+      : `The file ${name} was damaged and there was no copy to recover. The app started with the defaults; the damaged file was kept in the same folder.`;
   }
-  return tr(`Não deu para salvar ${name} (disco cheio, arquivo bloqueado ou sem permissão). O que você mudou pode se perder ao fechar o app.`, `Could not save ${name} (disk full, file locked or no permission). What you changed may be lost when the app closes.`);
+  return `Could not save ${name} (disk full, file locked or no permission). What you changed may be lost when the app closes.`;
 }
 
 function show(p) {

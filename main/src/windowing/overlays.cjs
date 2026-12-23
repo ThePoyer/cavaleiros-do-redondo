@@ -44,7 +44,7 @@ function broadcastConfig(except) {
 
 // Add a new window here.
 function namedWindows() {
-  const all = [['main', shared.mainWin], ['regex', shared.regexWin], ['price', shared.priceWin], ['price-tip', shared.priceTipWin], ['monitor', shared.monitorWin], ['templo', shared.temploWin], ['templo-casas', shared.temploCasasWin]];
+  const all = [['main', shared.mainWin], ['regex', shared.regexWin], ['price', shared.priceWin], ['price-tip', shared.priceTipWin], ['monitor', shared.monitorWin], ['templo', shared.temploWin], ['templo-casas', shared.temploCasasWin], ['precos', shared.precosWin]];
   return all.filter(([, w]) => w && !w.isDestroyed());
 }
 

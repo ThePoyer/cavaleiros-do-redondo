@@ -32,7 +32,7 @@ export class TrocaComponent {
     const { exalted, chaos } = this.svc.porDivine();
     const total = div * n;
     // Menos de 1 exalted a unidade: o preço inteiro só existe para um punhado, então se diz quantas cabem em 1 exalted.
-    if (exalted && total * exalted < 0.9) return { texto: `${this.svc.num(Math.round(1 / (total * exalted)))} por 1 exalted`, v: null };
+    if (exalted && total * exalted < 0.9) return { texto: `${this.svc.num(Math.round(1 / (total * exalted)))} per 1 exalted`, v: null };
     return { texto: '', v: anunciavel(total, { exalted, chaos }) };
   }
 }

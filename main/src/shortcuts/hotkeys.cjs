@@ -8,6 +8,7 @@ const mainWindow = require('../windowing/main-window.cjs');
 const priceWindow = require('../windowing/price-window.cjs');
 const regexMenu = require('../windowing/regex-menu.cjs');
 const templo = require('../templo/templo-janela.cjs');
+const precos = require('../precos/precos-janela.cjs');
 
 // Windows repeats a held hotkey: each one runs once per press.
 const pressGuard = createPressGuard({ isKeyDown, vkOf, repeatDelayMs: keyRepeatDelayMs });
@@ -63,6 +64,8 @@ function registerHotkeys() {
   // The item copy fakes a key-up of the hotkey, so the guard waits for the repeats to stop.
   bind(hk.priceCheck ?? 'F2', () => priceWindow.startPriceCheck(), { fakesRelease: true });
   bind(hk.templo ?? 'F4', () => templo.tecla());
+  bind(hk.ritual ?? 'F3', () => precos.tecla('ritual'));
+  bind(hk.moedas ?? 'F5', () => precos.tecla('moedas'));
   bind(hk.openApp ?? 'F9', () => mainWindow.toggleOverGame());
   // The keys were all released above: the open price window needs its Esc back.
   priceWindow.holdEscape();

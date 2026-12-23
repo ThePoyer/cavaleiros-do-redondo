@@ -37,6 +37,19 @@ const PARCEIROS = { smithy: ['golem_works'], alchemy_lab: ['thaumaturge', 'thaum
  */
 const PESO_QUEDA = { 0: 3.5, 1: 3.5, 2: 1.9, 3: 1, 4: 0.5 };
 const CAI_POR_VEZ = 0.11;
+/**
+ * A árvore do templo, escolhida em Ajustes > Templo (poe2db, Atlas_passive_skill, 22/12/2026). Completa: o notable Transcendent Progress
+ * deixa a sala ir ao IV, e os 18 nós de "1% reduced Temple Destabilisation" tiram 18% da queda. Os outros nós não mudam onde pôr carta.
+ */
+const ARVORE = {
+  incompleta: { nome: 'incompleta', teto: 3, queda: CAI_POR_VEZ },
+  completa: { nome: 'completa', teto: 4, queda: CAI_POR_VEZ * (1 - 0.18) },
+};
+/**
+ * O que o IV soma à moeda do III, em vezes o preço dela. Smithy IV: "Unique Boss drops additional Infusers" (poe2db), e o Spud viu "a lot
+ * more valuable infusers a lot more often". Ninguém publicou quanto: estimativa de um Infuser a mais por run. Nas outras, o IV soma só o efeito.
+ */
+const EXTRA_IV = { smithy: 1 };
 /** Salas que não são minhas para julgar nem caem como as outras. */
 const FORA = new Set(['path', 'duvida', 'architect_chamber']);
 /** Salas em que medalhão nenhum mexe: sem tier, ou caem por outra regra (a restrita acessível sempre cai na saída). */
@@ -49,11 +62,11 @@ const FEIXE = 250;
 const MINIMO = { sala: 0.015, path: 0.04, medalhao: 0.05 };
 
 const preco = (s) => (PRECO[s] ?? 0) * (CERTEZA[s] ?? 1);
-const valor = (s, tier) => (EFEITO[s]?.[Math.min(4, tier) - 1] ?? 0) + (tier >= 3 ? preco(s) : 0);
+const valor = (s, tier) => (EFEITO[s]?.[Math.min(4, tier) - 1] ?? 0) + (tier >= 3 ? preco(s) * (tier >= 4 ? 1 + (EXTRA_IV[s] ?? 0) : 1) : 0);
 
 /** A nota de um templo: o que cada sala rende, descontada a chance de cair, mais o espaço que sobra para crescer. */
-function nota(t0, reforco) {
-  const { t, tiers, forca, solto } = R.calcular(t0, reforco);
+function nota(t0, reforco, arvore = ARVORE.incompleta) {
+  const { t, tiers, forca, solto } = R.calcular(t0, reforco, arvore.teto);
   const salas = [];
   let pesos = 0;
   t.forEach((x, i) => {
@@ -63,7 +76,7 @@ function nota(t0, reforco) {
     pesos += peso;
     salas.push({ i, peso });
   });
-  const caem = CAI_POR_VEZ * salas.length;
+  const caem = arvore.queda * salas.length;
   let total = 0;
   for (const { i, peso } of salas) {
     if (solto.has(i)) continue;
@@ -105,7 +118,8 @@ const chaveCarta = (c) => c.sala + (c.saidas ? c.saidas.join('') : '');
 const chaveTemplo = (t) => t.map((x) => (x ? x.sala + (x.saidas ? x.saidas.join('') : '') : '')).join(',');
 
 /** O objetivo de sempre: moeda. `gasto` é o ganho que paga gastar um medalhão. */
-const FARM = { nota, minimo: (peca) => (peca.sala === 'path' ? MINIMO.path : MINIMO.sala), largura: FEIXE, gasto: MINIMO.medalhao };
+const farm = (arvore) => ({ nota: (t, r) => nota(t, r, arvore), minimo: (peca) => (peca.sala === 'path' ? MINIMO.path : MINIMO.sala), largura: FEIXE, gasto: MINIMO.medalhao });
+const FARM = farm(ARVORE.incompleta);
 
 /**
  * A mão inteira, em sequência. `alvo` diz a nota de cada templo e o ganho que paga a casa. `verdes`: { chave da carta: Set de casas } quando o jogo mostrou onde ela cabe agora; o jogo vence.
@@ -201,7 +215,7 @@ function caida(t, i) {
 }
 
 /** A chance de cada sala cair no próximo fechamento, pelas ligações: a mesma conta da nota. */
-function chances(t) {
+function chances(t, queda = CAI_POR_VEZ) {
   const c = R.converter(t);
   const salas = [];
   let pesos = 0;
@@ -211,7 +225,7 @@ function chances(t) {
     pesos += peso;
     salas.push([i, peso]);
   });
-  const caem = CAI_POR_VEZ * salas.length;
+  const caem = queda * salas.length;
   return salas.map(([i, peso]) => [i, Math.min(0.9, (caem * peso) / pesos)]);
 }
 
@@ -219,27 +233,28 @@ function chances(t) {
  * Quipolatl's: +1 tier, e não acumula. Sala com o número verde-água já levou reforço e fica de fora; Sacrificial e Spymaster sobem por
  * mecânica própria (Sacrifice Room, assassinato), então o verde-água delas não diz que já houve medalhão.
  */
-function melhorTier(t, reforco, nota, ja) {
+function melhorTier(t, reforco, nota, ja, teto) {
   const c = R.converter(t);
   const base = nota(t, reforco);
-  const { tiers } = R.calcular(t, reforco);
+  const { tiers } = R.calcular(t, reforco, teto);
   let melhor = null;
   c.forEach((x, i) => {
-    if (!x || SEM_MEDALHAO.has(x.sala) || ja.has(i) || tiers[i] >= 4) return;
+    // Sem o Transcendent Progress o jogo não passa do III.
+    if (!x || SEM_MEDALHAO.has(x.sala) || ja.has(i) || tiers[i] >= teto) return;
     if (x.reforcada && x.sala !== 'sacrificial_chamber' && x.sala !== 'spymaster') return;
     const r = reforco.slice();
     r[i] = (r[i] ?? 0) + 1;
     const ganho = nota(t, r) - base;
-    if (ganho > 1e-9 && (!melhor || ganho > melhor.ganho)) melhor = { i, ganho, tier: R.calcular(t, r).tiers[i] };
+    if (ganho > 1e-9 && (!melhor || ganho > melhor.ganho)) melhor = { i, ganho, tier: R.calcular(t, r, teto).tiers[i] };
   });
   return melhor;
 }
 
 /** Juatalotli's: segura uma sala no próximo fechamento. Vale a perda que ele evita: a chance de cair vezes o que o templo perde sem ela. */
-function melhorCadeado(t, reforco, nota, ja) {
+function melhorCadeado(t, reforco, nota, ja, queda) {
   const base = nota(t, reforco);
   let melhor = null;
-  for (const [i, chance] of chances(t)) {
+  for (const [i, chance] of chances(t, queda)) {
     if (ja.has(i)) continue;
     const ganho = chance * (base - nota(caida(t, i), reforco));
     if (ganho > 1e-9 && (!melhor || ganho > melhor.ganho)) melhor = { i, ganho };
@@ -255,9 +270,9 @@ const DE_SALA = new Set(['uromoti', 'quipolatl', 'juatalotli']);
 /**
  * O que fazer com cada medalhão, no templo como fica depois das cartas (`t`). `usadas`: os de sala que já viraram jogada.
  * `sobra`: cartas que ficaram sem uso. `console`: a mão é do console do Architect. `cheio`: 6 de 6, e o próximo que cair se perde;
- * se nada mais for gasto, gasta o de maior ganho (um só: cadeado em sala barata não paga a vaga).
+ * se nada mais for gasto, gasta o de maior ganho (um só: cadeado em sala barata não paga a vaga). `arvore`: teto do tier e queda.
  */
-function usarMedalhoes(medalhoes, t, reforco, alvo, { sobra, console, usadas, cheio }) {
+function usarMedalhoes(medalhoes, t, reforco, alvo, { sobra, console, usadas, cheio, arvore = ARVORE.incompleta }) {
   const c = R.converter(t);
   const r = reforco.slice();
   const ja = { quipolatl: new Set(), juatalotli: new Set() };
@@ -269,8 +284,8 @@ function usarMedalhoes(medalhoes, t, reforco, alvo, { sobra, console, usadas, ch
     delete uso.porque;
     if (tipo === 'quipolatl') {
       r[b.i] = (r[b.i] ?? 0) + 1;
-      Object.assign(uso, { tier: b.tier, ...(b.tier >= 4 ? { iv: true } : {}) });
-    } else uso.tier = R.calcular(t, r).tiers[b.i];
+      uso.tier = b.tier;
+    } else uso.tier = R.calcular(t, r, arvore.teto).tiers[b.i];
   };
   const candidatos = [];
   const ordem = medalhoes.map((m, k) => ({ m, k })).filter(({ k }) => !usadas.has(k));
@@ -282,7 +297,7 @@ function usarMedalhoes(medalhoes, t, reforco, alvo, { sobra, console, usadas, ch
     if (!tipo) uso.porque = 'duvida';
     else if (console && DE_SALA.has(tipo)) uso.porque = 'templo_aberto';
     else if (tipo === 'quipolatl' || tipo === 'juatalotli') {
-      const b = tipo === 'quipolatl' ? melhorTier(t, r, alvo.nota, ja.quipolatl) : melhorCadeado(t, r, alvo.nota, ja.juatalotli);
+      const b = tipo === 'quipolatl' ? melhorTier(t, r, alvo.nota, ja.quipolatl, arvore.teto) : melhorCadeado(t, r, alvo.nota, ja.juatalotli, arvore.queda);
       if (b && b.ganho >= alvo.gasto) aplicar(uso, tipo, b);
       else {
         uso.porque = 'nao_compensa';
@@ -308,10 +323,14 @@ function usarMedalhoes(medalhoes, t, reforco, alvo, { sobra, console, usadas, ch
   return [...fim.filter((u) => u.agora), ...fim.filter((u) => !u.agora).sort((a, b) => a.medalhao - b.medalhao)];
 }
 
-/** Da leitura da tela para o guia. `jogadas` em ordem; `fora` é o que não vale ou não dá para colocar. `objetivo`: 'farm' ou 'atziri'. */
-function decidir(leitura, objetivo = 'farm') {
+/**
+ * Da leitura da tela para o guia. `jogadas` em ordem; `fora` é o que não vale ou não dá para colocar. `objetivo`: 'farm' ou 'atziri'.
+ * `arvore`: 'completa' com todos os pontos da árvore do templo (sala até IV); qualquer outro valor é 'incompleta'.
+ */
+function decidir(leitura, objetivo = 'farm', arvore = 'incompleta') {
+  const a = ARVORE[arvore] ?? ARVORE.incompleta;
   const t0 = R.tabuleiro(leitura.casas);
-  const reforco = R.reforcos(t0);
+  const reforco = R.reforcos(t0, a.teto);
   const mao = [];
   const fora = [];
   leitura.cartas.forEach((c, carta) => {
@@ -341,20 +360,21 @@ function decidir(leitura, objetivo = 'farm') {
   const inicial = R.converter(t0);
   const regraNaMao = naMao ? inicial.map((_, i) => (R.cabe(inicial, i, naMao) ? `${i % R.N},${Math.floor(i / R.N)}` : '')).filter(Boolean) : undefined;
 
-  const rota = objetivo === 'atziri' ? caminho(t0, reforco, nota) : null;
-  const alvoBase = rota ?? FARM;
+  const moeda = (t, r) => nota(t, r, a);
+  const rota = objetivo === 'atziri' ? caminho(t0, reforco, moeda) : null;
+  const alvoBase = rota ?? farm(a);
   // Medalhão de sala pede o ganho que paga gastá-lo. Com 6 de 6, o mesmo de uma carta: sala é o medalhão mais comum, e a vaga vale mais.
   const alvo ={ ...alvoBase, minimo: (p) => (p.medalhao !== undefined && !cheio ? Math.max(alvoBase.gasto, alvoBase.minimo(p)) : alvoBase.minimo(p)) };
   const { ordem, final, base, n } = planejar(t0, mao, reforco, verdes, alvo);
-  const antes = R.calcular(t0, reforco);
-  const fim = R.calcular(final, reforco);
+  const antes = R.calcular(t0, reforco, a.teto);
+  const fim = R.calcular(final, reforco, a.teto);
   const papel = rota?.papeis(final);
   let t = t0;
   let passado = antes;
   const jogadas = ordem.map(({ k, i }) => {
     t = t.slice();
     t[i] = final[i];
-    const agora = R.calcular(t, reforco);
+    const agora = R.calcular(t, reforco, a.teto);
     const sobe = [];
     agora.t.forEach((x, j) => {
       const virou = passado.t[j] && x && x.sala !== passado.t[j].sala;
@@ -381,6 +401,7 @@ function decidir(leitura, objetivo = 'farm') {
     console: doConsole,
     usadas: new Set(jogadas.filter((j) => j.medalhao !== undefined).map((j) => j.medalhao)),
     cheio,
+    arvore: a,
   });
   return {
     jogadas,
@@ -388,6 +409,7 @@ function decidir(leitura, objetivo = 'farm') {
     ...(usos.length ? { usos } : {}),
     ...(cheio ? { cheio: true } : {}),
     objetivo,
+    arvore: a.nome,
     ...(run ? { run: run.resumo } : {}),
     ganho: Math.round((n - base) * 100) / 100,
     precos: PRECO.data,
@@ -396,4 +418,4 @@ function decidir(leitura, objetivo = 'farm') {
   };
 }
 
-Object.assign(exports, { decidir, planejar, nota, caida, chances, PRECO, EFEITO });
+Object.assign(exports, { decidir, planejar, nota, caida, chances, PRECO, EFEITO, ARVORE });

@@ -1,16 +1,16 @@
-// Direção em docs/design.md: aço, marfim e esmalte azul-claro. Cor e tamanho saem só daqui.
+// Direção em docs/design.md: um visor escuro, luz fria e um só acento. Cor e tamanho saem só daqui.
 :root {
-  --elmo: #15181c;
-  --chapa: #1d2126;
-  --chapa-2: #272c33;
-  --rebite: #39414b;
-  --rebite-2: #2b3138;
-  --marfim: #ede8dc;
-  --marfim-2: #cfccc3;
-  --malha: #a7abb0;
-  --celeste: #86bed8;
-  --celeste-claro: #a9d4e8;
-  --sobre-celeste: #0d1a21;
+  --elmo: #0e1114;
+  --chapa: #151a1e;
+  --chapa-2: #1f262b;
+  --rebite: #38424a;
+  --rebite-2: #232a30;
+  --marfim: #e7ebec;
+  --marfim-2: #c4cbce;
+  --malha: #98a2a8;
+  --celeste: #6fc1d6;
+  --celeste-claro: #a0dceb;
+  --sobre-celeste: #07171d;
   --celeste-fundo: color-mix(in srgb, var(--celeste) 13%, var(--chapa));
   --celeste-borda: color-mix(in srgb, var(--celeste) 45%, var(--rebite));
 
@@ -25,15 +25,16 @@
   --unico: #d98a4a;
   --corrompido: #f0756b;
 
-  --fonte-titulo: 'Grenze', Georgia, serif;
+  --fonte-titulo: 'Jost', 'Segoe UI', system-ui, sans-serif;
   --fonte-corpo: 'Fira Sans Condensed', 'Segoe UI', system-ui, sans-serif;
 
   --raio-controle: 4px;
   --raio-card: 8px;
   --raio-janela: 10px;
 
-  // Uma curva para entrar e sair; nada surge de escala zero.
-  --saida: cubic-bezier(0.23, 1, 0.32, 1);
+  // Entrar e sair: chega depressa e assenta devagar. Andar de um lugar a outro (feixe, traço da aba): parte e chega macio.
+  --saida: cubic-bezier(0.22, 1, 0.36, 1);
+  --passa: cubic-bezier(0.45, 0, 0.15, 1);
 
   // Nomes que as telas vindas do Guia usam (regex e mapas), ligados aos nossos.
   --bg: var(--elmo);
@@ -143,7 +144,7 @@ textarea {
   border-radius: var(--raio-controle);
   padding: 7px 10px;
   caret-color: var(--celeste);
-  transition: border-color 150ms ease;
+  transition: border-color 220ms ease;
   &::placeholder {
     color: var(--malha);
     opacity: 0.85;
@@ -195,9 +196,9 @@ textarea {
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background 150ms ease,
-    border-color 150ms ease,
-    transform 120ms var(--saida);
+    background 220ms ease,
+    border-color 220ms ease,
+    transform 220ms var(--saida);
   &:hover:not(:disabled) {
     background: var(--chapa-2);
   }
@@ -246,8 +247,8 @@ textarea {
   color: var(--malha);
   cursor: pointer;
   transition:
-    background 150ms ease,
-    color 150ms ease;
+    background 220ms ease,
+    color 220ms ease;
   &:hover {
     color: var(--marfim);
     background: var(--chapa-2);
@@ -303,12 +304,12 @@ textarea {
   border-radius: var(--raio-card);
   box-shadow: var(--shadow);
   z-index: 100;
-  animation: aviso-entra 200ms var(--saida);
+  animation: aviso-entra 360ms var(--saida);
 }
 @keyframes aviso-entra {
   from {
     opacity: 0;
-    transform: translate(-50%, 6px);
+    transform: translate(-50%, 10px);
   }
 }
 
@@ -331,6 +332,9 @@ input.toggle {
   position: relative;
   flex: none;
   cursor: pointer;
+  transition:
+    background 220ms ease,
+    border-color 220ms ease;
   &::after {
     content: '';
     position: absolute;
@@ -341,8 +345,8 @@ input.toggle {
     border-radius: 50%;
     background: var(--malha);
     transition:
-      transform 160ms var(--saida),
-      background 150ms ease;
+      transform 300ms var(--saida),
+      background 220ms ease;
   }
   &:checked {
     background: var(--celeste);
@@ -403,7 +407,7 @@ code {
     font-size: var(--fs-md);
     font-weight: 500;
     cursor: pointer;
-    transition: color 150ms ease;
+    transition: color 220ms ease;
     &:hover {
       color: var(--marfim);
     }
@@ -417,6 +421,7 @@ code {
         bottom: -1px;
         height: 2px;
         background: var(--celeste);
+        animation: traco 320ms var(--saida);
       }
     }
   }
@@ -468,7 +473,121 @@ code {
   white-space: nowrap;
 }
 
+// --- passagem: troca de página, de aba e de caixa -------------------------------------------------------------------------------
+// Só opacidade e poucos pixels: o olho acompanha, e a tela nova já aceita clique em menos de um terço de segundo.
+
+@keyframes traco {
+  from {
+    transform: scaleX(0.4);
+    opacity: 0;
+  }
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes sai {
+  to {
+    opacity: 0;
+  }
+}
+
+// O resto da janela (cabeçalho, menu) não pisca: só o que mudou se mexe.
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(pagina),
+::view-transition-old(painel) {
+  animation: sai 140ms ease both;
+}
+::view-transition-new(pagina),
+::view-transition-new(painel) {
+  animation: entra 320ms var(--saida) 60ms both;
+}
+::view-transition-group(aba) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--passa);
+}
+:root:active-view-transition-type(painel) {
+  main {
+    view-transition-name: none !important;
+  }
+  .side-main {
+    view-transition-name: painel;
+  }
+}
+
+dialog {
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition:
+    opacity 240ms var(--saida),
+    transform 320ms var(--saida),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 240ms ease,
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+  &[open] {
+    opacity: 1;
+    transform: none;
+    &::backdrop {
+      opacity: 1;
+    }
+  }
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+// "Mais filtros" abre crescendo, sem empurrar o resto de uma vez.
+details {
+  interpolate-size: allow-keywords;
+  &::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms var(--saida),
+      opacity 240ms ease,
+      content-visibility 300ms allow-discrete;
+  }
+  &[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+// Linha que entra ou sai de uma lista (animate.enter e animate.leave do Angular).
+.linha-entra {
+  animation: entra 360ms var(--saida) both;
+}
+.linha-sai {
+  animation: sai 200ms ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
   *,
   *::before,
   *::after {

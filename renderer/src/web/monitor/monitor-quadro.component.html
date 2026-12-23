@@ -1,13 +1,13 @@
 <div class="quadro" [class.movendo]="movendo()" [class.apagado]="apagado()" (mousedown)="arrastar($event)" (mouseenter)="mouse(true)" (mouseleave)="mouse(false)">
   @if (cartao()) {
-    <header>
-      <app-tavola [buscas]="resumo()?.buscas ?? []" [atualId]="resumo()?.atualId ?? ''" [checando]="resumo()?.checando ?? false" [comAchado]="comAchado()" [agora]="agora()" [tamanho]="30" [parada]="parada()" />
-      <h1>{{ jaEstavam() ? (vivos().length > 1 ? vivos().length + ' já à venda' : 'Já à venda') : vivos().length > 1 ? vivos().length + ' achados' : 'Achado' }}</h1>
-      <button class="icon-btn" (click)="dispensarTodos()" title="Dispensar" aria-label="Dispensar"><app-icon name="fechar" [size]="15" /></button>
+    <header animate.enter="linha-entra">
+      <app-radar [buscas]="resumo()?.buscas ?? []" [atualId]="resumo()?.atualId ?? ''" [checando]="resumo()?.checando ?? false" [comAchado]="comAchado()" [agora]="agora()" [tamanho]="30" [parada]="parada()" />
+      <h1>{{ jaEstavam() ? (vivos().length > 1 ? vivos().length + ' already listed' : 'Already listed') : vivos().length > 1 ? vivos().length + ' finds' : 'Found one' }}</h1>
+      <button class="icon-btn" (click)="dispensarTodos()" title="Dismiss" aria-label="Dismiss"><app-icon name="fechar" [size]="15" /></button>
     </header>
     <ul>
       @for (a of mostrados(); track a.chave) {
-        <li>
+        <li animate.enter="linha-entra" animate.leave="linha-sai">
           <div class="linha">
             <span class="nome" [class]="'r-' + a.raridade.toLowerCase()">{{ a.nome || a.base }}</span>
             <strong>{{ preco(a.preco) }}</strong>
@@ -16,25 +16,25 @@
             <p class="mod">{{ m }}</p>
           }
           <div class="pe">
-            <button class="btn primary small" [disabled]="!armado()" (click)="abrirNoSite(a)">{{ a.exemplo ? 'Entendi' : 'Abrir no site' }}</button>
-            <span>{{ a.buscaNome }}<br />{{ a.baixou ? 'baixou de preço' : 'anunciado ' + quando(a) }}</span>
+            <button class="btn primary small" [disabled]="!armado()" (click)="abrirNoSite(a)">{{ a.exemplo ? 'Got it' : 'View on site' }}</button>
+            <span>{{ a.buscaNome }}<br />{{ a.baixou ? 'price dropped' : 'listed ' + quando(a) }}</span>
           </div>
         </li>
       }
     </ul>
     @if (escondidos() > 0) {
-      <button class="link-btn mais" (click)="verNoApp()">Ver os outros {{ escondidos() }} no app</button>
+      <button class="link-btn mais" (click)="verNoApp()">See the other {{ escondidos() }} in the app</button>
     }
   } @else {
     <button class="selo" [class.tem]="vivos().length" (click)="reabrir()" [attr.tabindex]="vivos().length ? 0 : -1">
-      <app-tavola [buscas]="resumo()?.buscas ?? []" [atualId]="resumo()?.atualId ?? ''" [checando]="resumo()?.checando ?? false" [comAchado]="comAchado()" [agora]="agora()" [tamanho]="36" [parada]="parada()" />
+      <app-radar [buscas]="resumo()?.buscas ?? []" [atualId]="resumo()?.atualId ?? ''" [checando]="resumo()?.checando ?? false" [comAchado]="comAchado()" [agora]="agora()" [tamanho]="36" [parada]="parada()" />
       <span class="texto" aria-live="polite">
         @if (movendo()) {
-          <b>Arraste para onde quiser</b>
-          <span>Depois clique em Pronto no app</span>
+          <b>Drag it where you want</b>
+          <span>Then click Done in the app</span>
         } @else if (vivos().length) {
-          <b>{{ vivos().length === 1 ? '1 achado' : vivos().length + ' achados' }}</b>
-          <span>Clique para ver</span>
+          <b>{{ vivos().length === 1 ? '1 find' : vivos().length + ' finds' }}</b>
+          <span>Click to see</span>
         } @else {
           <b [class]="'tom-' + frase().tom">{{ frase().titulo }}</b>
           <span>{{ frase().detalhe }}</span>

@@ -57,10 +57,10 @@ export const SEM_FILTROS: Filtros = { nivelAte: null, strAte: null, dexAte: null
 
 // Cada número: grupo e chave do site, e se a caixa manda o mínimo ou o máximo.
 const NUMEROS: readonly { campo: Exclude<keyof Filtros, 'corrompido'>; grupo: string; chave: string; lado: 'min' | 'max'; rotulo: string }[] = [
-  { campo: 'nivelAte', grupo: 'req_filters', chave: 'lvl', lado: 'max', rotulo: 'pede nível até' },
-  { campo: 'strAte', grupo: 'req_filters', chave: 'str', lado: 'max', rotulo: 'pede Str até' },
-  { campo: 'dexAte', grupo: 'req_filters', chave: 'dex', lado: 'max', rotulo: 'pede Dex até' },
-  { campo: 'intAte', grupo: 'req_filters', chave: 'int', lado: 'max', rotulo: 'pede Int até' },
+  { campo: 'nivelAte', grupo: 'req_filters', chave: 'lvl', lado: 'max', rotulo: 'level req up to' },
+  { campo: 'strAte', grupo: 'req_filters', chave: 'str', lado: 'max', rotulo: 'Str req up to' },
+  { campo: 'dexAte', grupo: 'req_filters', chave: 'dex', lado: 'max', rotulo: 'Dex req up to' },
+  { campo: 'intAte', grupo: 'req_filters', chave: 'int', lado: 'max', rotulo: 'Int req up to' },
   { campo: 'ilvlMin', grupo: 'type_filters', chave: 'ilvl', lado: 'min', rotulo: 'item level' },
   { campo: 'socketsMin', grupo: 'equipment_filters', chave: 'rune_sockets', lado: 'min', rotulo: 'sockets' },
 ];
@@ -68,11 +68,11 @@ const NUMEROS: readonly { campo: Exclude<keyof Filtros, 'corrompido'>; grupo: st
 /** Algum filtro além do nível e do corrompido, que ficam sempre à vista: a caixa abre o "Mais filtros" sozinha. */
 export const temMaisFiltros = (f: Filtros) => [f.strAte, f.dexAte, f.intAte, f.ilvlMin, f.socketsMin].some((n) => n !== null);
 
-/** A linha da lista embaixo do nome: "pede nível até 36", "item level 75+", "sem corrompido". */
+/** A linha da lista embaixo do nome: "level req up to 36", "item level 75+", "not corrupted". */
 export function descreverFiltros(f: Filtros): string[] {
   const linhas = NUMEROS.filter((n) => f[n.campo] !== null).map((n) => (n.lado === 'max' ? `${n.rotulo} ${numero(f[n.campo]!)}` : `${n.rotulo} ${numero(f[n.campo]!)}+`));
-  if (f.corrompido === 'nao') linhas.push('sem corrompido');
-  if (f.corrompido === 'sim') linhas.push('só corrompido');
+  if (f.corrompido === 'nao') linhas.push('not corrupted');
+  if (f.corrompido === 'sim') linhas.push('corrupted only');
   return linhas;
 }
 
@@ -125,12 +125,12 @@ const SINGULAR: Record<string, string> = { Foci: 'Focus', Staves: 'Staff', Quart
 
 // O número do topo do tooltip. As chaves são as que o price check já manda ao site (`equipment_filters`).
 export const PROPRIEDADES: readonly { prop: string; rotulo: string; detalhe: string }[] = [
-  { prop: 'spirit', rotulo: 'Spirit', detalhe: 'do próprio item, o número do topo' },
-  { prop: 'es', rotulo: 'Energy Shield', detalhe: 'do próprio item, o número do topo' },
-  { prop: 'ar', rotulo: 'Armour', detalhe: 'do próprio item, o número do topo' },
-  { prop: 'ev', rotulo: 'Evasion Rating', detalhe: 'do próprio item, o número do topo' },
-  { prop: 'block', rotulo: 'Block chance', detalhe: 'do próprio escudo' },
-  { prop: 'pdps', rotulo: 'Physical DPS', detalhe: 'da arma' },
+  { prop: 'spirit', rotulo: 'Spirit', detalhe: 'on the item itself, the number at the top' },
+  { prop: 'es', rotulo: 'Energy Shield', detalhe: 'on the item itself, the number at the top' },
+  { prop: 'ar', rotulo: 'Armour', detalhe: 'on the item itself, the number at the top' },
+  { prop: 'ev', rotulo: 'Evasion Rating', detalhe: 'on the item itself, the number at the top' },
+  { prop: 'block', rotulo: 'Block chance', detalhe: 'on the shield itself' },
+  { prop: 'pdps', rotulo: 'Physical DPS', detalhe: 'on the weapon' },
 ];
 
 // Charm Slot do cinto, medido no site em 16/12/2026 (1.0, Conquerors of Wraeclast): o implícito vai de 1 a 2 (nenhum com 3) e
@@ -139,13 +139,13 @@ export const PROPRIEDADES: readonly { prop: string; rotulo: string; detalhe: str
 const CHARM_DO_CINTO = 'implicit.stat_1416292992';
 const CHARM_EXTRA = 'explicit.stat_554899692';
 const CHARM_TOTAL: OpcaoAtributo = {
-  rotulo: '# Charm Slots no total',
-  detalhe: 'cinto',
+  rotulo: '# Charm Slots in total',
+  detalhe: 'belt',
   total: 'charm',
-  dica: 'Os do cinto mais o extra, somados. Cinto comum vai até 3.',
+  dica: 'The belt ones plus the extra one. A normal belt goes up to 3.',
   ate: 3,
   todos: [],
-  busca: normalizar('Charm Slots no total Has Charm Slot belt cinto'),
+  busca: normalizar('Charm Slots in total Has Charm Slot belt'),
 };
 
 /**
@@ -154,8 +154,8 @@ const CHARM_TOTAL: OpcaoAtributo = {
  */
 // Charm Slot: o certo é o do cinto (escolha dele em 16/12). A campanha já dá um, e o extra toma o lugar de um atributo melhor.
 const GUIA: Record<string, { ids?: string[]; usar?: boolean; dica: string; ate?: number }> = {
-  'Has # Charm Slot': { ids: [CHARM_DO_CINTO], usar: true, dica: 'Os do próprio cinto, que não gastam atributo. Vai até 2.', ate: 2 },
-  '# Charm Slot (Global)': { dica: 'O extra, que ocupa o lugar de um atributo. É sempre +1.', ate: 1 },
+  'Has # Charm Slot': { ids: [CHARM_DO_CINTO], usar: true, dica: 'The ones on the belt itself, which do not use up a stat. Goes up to 2.', ate: 2 },
+  '# Charm Slot (Global)': { dica: 'The extra one, which takes the place of a stat. Always +1.', ate: 1 },
 };
 
 /**
@@ -189,7 +189,7 @@ export function montarCatalogo(dados: DadosTrade, classes: Record<string, string
     if (categorias.has(categoria)) continue;
     categorias.add(categoria);
     const nome = SINGULAR[classe] ?? classe.replace(/s$/, '');
-    tipos.push({ tipo: 'classe', rotulo: nome, detalhe: 'qualquer base', categoria, slot: nome, busca: normalizar(`${nome} ${classe}`) });
+    tipos.push({ tipo: 'classe', rotulo: nome, detalhe: 'any base', categoria, slot: nome, busca: normalizar(`${nome} ${classe}`) });
   }
   const bases = new Set<string>();
   const unicos = new Set<string>();
@@ -233,12 +233,12 @@ export function montarCatalogo(dados: DadosTrade, classes: Record<string, string
     const so = (tipo: string) => todos.every((id) => id.startsWith(tipo + '.'));
     if (pseudo) {
       usados.add(pseudo);
-      atributos.push({ rotulo: texto, detalhe: 'soma de todos os mods do item', ids: [pseudo], todos: [...todos, pseudo], busca: normalizar(texto) });
+      atributos.push({ rotulo: texto, detalhe: 'sum of every mod on the item', ids: [pseudo], todos: [...todos, pseudo], busca: normalizar(texto) });
     } else {
-      atributos.push({ rotulo: texto, detalhe: so('implicit') ? 'implícito' : '', ids: daBusca.length ? daBusca : todos, todos, busca: normalizar(texto) });
+      atributos.push({ rotulo: texto, detalhe: so('implicit') ? 'implicit' : '', ids: daBusca.length ? daBusca : todos, todos, busca: normalizar(texto) });
     }
   }
-  for (const e of pseudos) if (!usados.has(e.id)) atributos.push({ rotulo: e.text, detalhe: 'soma de todos os mods do item', ids: [e.id], todos: [e.id], busca: normalizar(e.text) });
+  for (const e of pseudos) if (!usados.has(e.id)) atributos.push({ rotulo: e.text, detalhe: 'sum of every mod on the item', ids: [e.id], todos: [e.id], busca: normalizar(e.text) });
   for (const o of atributos) {
     const g = GUIA[o.rotulo];
     if (g) Object.assign(o, g);
@@ -263,15 +263,16 @@ export function filtrar<T extends { busca: string; rotulo: string; usar?: boolea
     .slice(0, max);
 }
 
-/** "4", "4,5" ou vazio (sem mínimo). */
+/** "4", "4.5", "4,5", "1,250" ou vazio (sem número). Vírgula com três dígitos depois é milhar; sozinha, é decimal: quem joga daqui digita assim. */
 export function lerNumero(s: string): number | null {
-  const limpo = String(s ?? '').trim().replace(',', '.');
+  const texto = String(s ?? '').trim();
+  const limpo = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(texto) ? texto.replaceAll(',', '') : texto.replace(',', '.');
   if (!limpo) return null;
   const n = Number(limpo);
   return Number.isFinite(n) ? n : null;
 }
 
-export const numero = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
+export const numero = (n: number) => String(Math.round(n * 100) / 100);
 
 /** A consulta no formato do site: sempre Instant Buyout, do mais barato para o mais caro. */
 export function montarConsulta(tipo: OpcaoTipo | null, atributos: readonly AtributoEscolhido[], resto: Livre = {}, extras: Filtros = SEM_FILTROS) {
@@ -449,7 +450,7 @@ function tirarCharmTotal(q: Livre): number {
 
 /** O mínimo passou do que existe: a busca rodaria para sempre sem achar nada. */
 export function avisoDoMinimo(a: AtributoEscolhido): string {
-  return a.ate !== undefined && a.min !== null && a.min > a.ate ? `Em item comum vai até ${numero(a.ate)}. Com ${numero(a.min)} não acha nada.` : '';
+  return a.ate !== undefined && a.min !== null && a.min > a.ate ? `Normal items go up to ${numero(a.ate)}. With ${numero(a.min)} it finds nothing.` : '';
 }
 
 /** Tira grupo de filtro que ficou vazio. */
@@ -476,16 +477,16 @@ export function descreverResto(resto: Livre, cat: Catalogo): string[] {
   const faixa = (v: unknown) => {
     const mn = (v as Livre | undefined)?.['min'];
     const mx = (v as Livre | undefined)?.['max'];
-    return mn != null && mx != null ? ` (${mn} a ${mx})` : mn != null ? ` (${mn}+)` : mx != null ? ` (até ${mx})` : '';
+    return mn != null && mx != null ? ` (${mn} to ${mx})` : mn != null ? ` (${mn}+)` : mx != null ? ` (up to ${mx})` : '';
   };
   const itens: string[] = [];
-  for (const g of (resto['stats'] ?? []) as Livre[]) for (const f of (g?.['filters'] ?? []) as Livre[]) itens.push((cat.textos[f?.['id']] ?? f?.['id'] ?? 'filtro') + faixa(f?.['value']));
+  for (const g of (resto['stats'] ?? []) as Livre[]) for (const f of (g?.['filters'] ?? []) as Livre[]) itens.push((cat.textos[f?.['id']] ?? f?.['id'] ?? 'filter') + faixa(f?.['value']));
   const tf = resto['filters']?.['type_filters']?.['filters'] ?? {};
-  if (tf['rarity']?.['option']) itens.push('raridade ' + tf['rarity']['option']);
-  if (tf['category']?.['option']) itens.push('classe ' + tf['category']['option']);
+  if (tf['rarity']?.['option']) itens.push('rarity ' + tf['rarity']['option']);
+  if (tf['category']?.['option']) itens.push('class ' + tf['category']['option']);
   if (tf['ilvl']) itens.push('item level' + faixa(tf['ilvl']));
   for (const [k, v] of Object.entries((resto['filters']?.['equipment_filters']?.['filters'] ?? {}) as Livre)) itens.push(k + faixa(v));
-  for (const k of Object.keys(resto['filters'] ?? {})) if (!['type_filters', 'equipment_filters'].includes(k)) itens.push('filtro do site: ' + k.replace('_filters', ''));
+  for (const k of Object.keys(resto['filters'] ?? {})) if (!['type_filters', 'equipment_filters'].includes(k)) itens.push('site filter: ' + k.replace('_filters', ''));
   if (typeof resto['type'] === 'string') itens.push('base ' + resto['type']);
   if (typeof resto['name'] === 'string') itens.push(resto['name']);
   return itens;

@@ -80,9 +80,11 @@ function cabe(t, i, carta) {
   if (UNICAS.has(carta.sala) && t.some((x) => x?.sala === carta.sala)) return false;
   const viz = VIZINHOS[i].filter(([, v]) => t[v]);
   if (carta.sala === 'path') {
-    // Basta a ponta da carta: o jogo pinta de verde mesmo contra o lado fechado do vizinho, e a porta abre ao colocar.
+    // A ponta da carta tem que encontrar a ponta do corredor. Em 22/12 o jogo recusou a carta encostada no lado fechado do Path (1,5) e pintou
+    // de verde só as casas diante de ponta aberta. A regra de 17/12 ("basta a ponta da carta") veio de um quadro de vídeo lido no olho, e o
+    // leitor ainda não via a ponta virada para casa vazia: ela some no chão escuro, só a parede dourada do lado fechado mostra a diferença.
     if (i === I_ENTRADA && carta.saidas.includes(ENTRADA.lado)) return true;
-    return viz.some(([lado, v]) => t[v].sala === 'path' && carta.saidas.includes(lado));
+    return viz.some(([lado, v]) => t[v].sala === 'path' && carta.saidas.includes(lado) && t[v].saidas.includes(OPOSTO[lado]));
   }
   if (carta.sala === 'generator') return viz.some(([lado, v]) => t[v].sala === 'path' && t[v].saidas.includes(OPOSTO[lado]));
   if (carta.sala === 'spymaster' && viz.some(([, v]) => t[v].sala === 'garrison' && VIZINHOS[v].some(([, w]) => t[w]?.sala === 'commander'))) return false;
@@ -119,8 +121,12 @@ function energia(t, tiers, sobra) {
   return n;
 }
 
-/** O tier que os vizinhos dão, sem medalhão. `tiers` é o da rodada anterior (Generator e Synthflesh dependem de outros tiers). */
-function tierBase(t, i, tiers, forca) {
+/**
+ * O tier que os vizinhos dão, sem medalhão: no máximo III, mesmo com a árvore completa (22/12: Commander com 4 Garrisons é III). `tiers` é o
+ * da rodada anterior (Generator e Synthflesh dependem de outros tiers). `teto` só vale para quem copia o tier da vizinha (Thaumaturge e
+ * Flesh Surgeon), que vai ao IV junto com ela: não conferido no jogo.
+ */
+function tierBase(t, i, tiers, forca, teto = 3) {
   const viz = VIZINHOS[i].filter(([, v]) => t[v]).map(([, v]) => v);
   const tem = (s) => viz.some((v) => t[v].sala === s);
   const conta = (...s) => viz.filter((v) => s.includes(t[v].sala)).length;
@@ -138,14 +144,14 @@ function tierBase(t, i, tiers, forca) {
     case 'golem_works': return soma(Math.min(2, forca[i]));
     case 'corruption_chamber': return soma(tem('thaumaturge'), tem('sacrificial_chamber'));
     case 'alchemy_lab': return soma(Math.min(2, conta('thaumaturge')));
-    case 'thaumaturge': return Math.min(3, maior('sacrificial_chamber'));
-    case 'flesh_surgeon': return Math.min(3, maior('synthflesh_lab'));
+    case 'thaumaturge': return Math.min(teto, maior('sacrificial_chamber'));
+    case 'flesh_surgeon': return Math.min(teto, maior('synthflesh_lab'));
     default: return 1;
   }
 }
 
 /** O reforço (medalhão, sacrifício) de cada sala: o que o jogo mostra além do que os vizinhos dão. */
-function reforcos(t0) {
+function reforcos(t0, teto = 3) {
   const t = converter(t0);
   const r = new Array(t.length).fill(0);
   const lidos = t.map((x) => x?.lido ?? 1);
@@ -153,18 +159,21 @@ function reforcos(t0) {
   t.forEach((x, i) => {
     if (!x || x.sala === 'path') return;
     // Só estas duas sobem sem vizinho e sem medalhão; nas outras, o verde-água do número é que avisa.
-    if (x.reforcada || x.sala === 'spymaster' || x.sala === 'sacrificial_chamber') r[i] = Math.max(0, x.lido - tierBase(t, i, lidos, forca));
+    if (x.reforcada || x.sala === 'spymaster' || x.sala === 'sacrificial_chamber') r[i] = Math.max(0, x.lido - tierBase(t, i, lidos, forca, teto));
   });
   return r;
 }
 
-/** O templo inteiro: salas já convertidas, tier e energia de cada casa, e quem tem caminho até a entrada. */
-function calcular(t0, reforco = []) {
+/**
+ * O templo inteiro: salas já convertidas, tier e energia de cada casa, e quem tem caminho até a entrada. `teto`: III sem o notable
+ * Transcendent Progress da árvore do templo, IV com ele (patch 0.5.0: "Rooms can now be upgraded to Tier 4 after unlocking this ability").
+ */
+function calcular(t0, reforco = [], teto = 3) {
   const t = converter(t0);
-  let tiers = t.map((x, i) => (x ? Math.min(4, 1 + (reforco[i] ?? 0)) : 0));
+  let tiers = t.map((x, i) => (x ? Math.min(teto, 1 + (reforco[i] ?? 0)) : 0));
   let forca = energia(t, tiers);
   for (let volta = 0; volta < 8; volta++) {
-    const novo = t.map((x, i) => (!x ? 0 : x.sala === 'path' ? 1 : Math.min(4, tierBase(t, i, tiers, forca) + (reforco[i] ?? 0))));
+    const novo = t.map((x, i) => (!x ? 0 : x.sala === 'path' ? 1 : Math.min(teto, tierBase(t, i, tiers, forca, teto) + (reforco[i] ?? 0))));
     const igual = novo.every((v, i) => v === tiers[i]);
     tiers = novo;
     forca = energia(t, tiers);

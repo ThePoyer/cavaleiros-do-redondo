@@ -68,7 +68,7 @@ export class TemploQuadroComponent implements AfterViewInit, OnDestroy {
     const atziri = this.leitura()?.objetivo === 'atziri';
     // No console do Architect as cartas vão em lista própria, com o que fazer com cada uma.
     if (this.console()) return [];
-    return (this.leitura()?.guia?.fora ?? []).map((f) => ({ ...this.cartas()[f.carta], diz: atziri && (f.motivo === 'path' || f.motivo === 'nao_compensa') ? 'Não ajuda a chegar na Atziri' : FORA[f.motivo] }));
+    return (this.leitura()?.guia?.fora ?? []).map((f) => ({ ...this.cartas()[f.carta], diz: atziri && (f.motivo === 'path' || f.motivo === 'nao_compensa') ? 'Does not help reach Atziri' : FORA[f.motivo] }));
   });
   protected readonly run = computed(() => {
     const g = this.leitura()?.guia;
@@ -111,7 +111,7 @@ export class TemploQuadroComponent implements AfterViewInit, OnDestroy {
       const k = m.medalhao + (m.sala ?? '') + (m.medalhao ? '' : m.parece) + diz;
       const g = grupos.get(k);
       if (g) g.n++;
-      else if (!m.medalhao) grupos.set(k, { icone: '', nome: 'Não reconheci', faz: 'Veja no jogo qual é', duvida: true, n: 1 });
+      else if (!m.medalhao) grupos.set(k, { icone: '', nome: 'Not recognised', faz: 'Check it in game', duvida: true, n: 1 });
       else {
         const d = MEDALHAO[m.medalhao];
         grupos.set(k, { icone: m.sala ?? 'med-' + m.medalhao, nome: d.nome + (m.sala ? ': ' + nomeDaCarta(m.sala) : ''), faz: diz, duvida: false, n: 1 });
@@ -128,6 +128,12 @@ export class TemploQuadroComponent implements AfterViewInit, OnDestroy {
 
   constructor() {
     document.body.classList.add('hud-mode');
+  }
+
+  /** "17/12/2026" vira "17 Dec 2026": em inglês, dia e mês em número se confundem. */
+  protected dia(data: string): string {
+    const [d, m, a] = data.split('/').map(Number);
+    return a ? new Date(a, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : data;
   }
 
   protected losango(c: CasaTemplo & { x: number; y: number }): string {

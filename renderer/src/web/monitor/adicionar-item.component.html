@@ -1,19 +1,19 @@
 <dialog #caixa aria-labelledby="t-adicionar">
   <form class="caixa" (submit)="$event.preventDefault(); adicionar()">
     <div class="topo">
-      <h2 id="t-adicionar">{{ editando() ? 'Editar busca' : 'Adicionar item' }}</h2>
-      <button type="button" class="icon-btn" (click)="fechar()" aria-label="Fechar"><app-icon name="fechar" [size]="17" /></button>
+      <h2 id="t-adicionar">{{ editando() ? 'Edit search' : 'Add item' }}</h2>
+      <button type="button" class="icon-btn" (click)="fechar()" aria-label="Close"><app-icon name="fechar" [size]="17" /></button>
     </div>
-    <p class="intro">A ronda procura no site de trade, só em Instant Buyout, e avisa quando aparece um dentro do preço.</p>
+    <p class="intro">The radar checks the trade site, Instant Buyout only, and tells you when one shows up at your price.</p>
 
     @if (carregando()) {
-      <p class="estado" role="status">Baixando a lista de itens e atributos do site de trade…</p>
+      <p class="estado" role="status">Getting the item and stat list from the trade site…</p>
     } @else if (lendo()) {
-      <p class="estado" role="status">Abrindo a busca…</p>
+      <p class="estado" role="status">Opening the search…</p>
     } @else if (falhaCatalogo(); as f) {
       <div class="estado ruim" role="alert">
-        <p>Não consegui baixar a lista de itens do site de trade. {{ f }}</p>
-        <button type="button" class="btn small" (click)="carregar()">Tentar de novo</button>
+        <p>Could not get the item list from the trade site. {{ f }}</p>
+        <button type="button" class="btn small" (click)="carregar()">Try again</button>
       </div>
     }
 
@@ -24,16 +24,16 @@
           <span
             ><b>{{ t.rotulo }}</b> <small>{{ t.detalhe }}</small></span
           >
-          <button type="button" class="icon-btn" (click)="trocarTipo()" aria-label="Trocar o item"><app-icon name="fechar" [size]="15" /></button>
+          <button type="button" class="icon-btn" (click)="trocarTipo()" aria-label="Change the item"><app-icon name="fechar" [size]="15" /></button>
         </div>
       } @else {
         <app-sugestao rotuloId="r-item" descricaoId="d-item" placeholder="Rattling Sceptre, Amulet, Bones of Ullr…" [desligado]="!catalogo()" [buscar]="buscarTipo" (escolher)="escolherTipo($event)" />
-        <p class="dica" id="d-item">Classe (qualquer base), base ou unique. Pode ficar em branco se os atributos bastarem.</p>
+        <p class="dica" id="d-item">Class (any base), base or unique. Leave it empty if the stats are enough.</p>
       }
     </div>
 
     <div class="campo">
-      <span class="rotulo" id="r-atributos">Atributos</span>
+      <span class="rotulo" id="r-atributos">Stats</span>
       @if (atributos().length) {
         <ul class="atributos">
           @for (a of atributos(); track a.chave) {
@@ -46,72 +46,72 @@
                   <small>{{ a.dica || a.detalhe }}</small>
                 }
               </span>
-              <label class="min" [attr.for]="'min-' + $index">mínimo</label>
+              <label class="min" [attr.for]="'min-' + $index">min</label>
               <input [id]="'min-' + $index" type="text" inputmode="decimal" [value]="a.min ?? ''" (input)="mudarMin(a.chave, $any($event.target).value)" />
-              <button type="button" class="icon-btn" (click)="tirarAtributo(a.chave)" [attr.aria-label]="'Tirar ' + a.rotulo"><app-icon name="fechar" [size]="15" /></button>
+              <button type="button" class="icon-btn" (click)="tirarAtributo(a.chave)" [attr.aria-label]="'Remove ' + a.rotulo"><app-icon name="fechar" [size]="15" /></button>
             </li>
           }
         </ul>
       }
       <app-sugestao rotuloId="r-atributos" descricaoId="d-atributos" placeholder="Minion Skills, Spirit, Lightning Resistance…" [desligado]="!catalogo()" [buscar]="buscarAtributo" (escolher)="escolherAtributo($event)" />
-      <p class="dica" id="d-atributos">Digite parte do mod e escolha. Mínimo em branco só exige que o mod exista.</p>
+      <p class="dica" id="d-atributos">Type part of the mod and pick it. With no minimum, the item just needs to have it.</p>
     </div>
 
     <fieldset class="campo filtros">
-      <legend class="rotulo">Filtros</legend>
+      <legend class="rotulo">Filters</legend>
       <div class="grade">
         <div class="mini">
-          <label for="f-nivel">Nível exigido até</label>
-          <input id="f-nivel" type="text" inputmode="numeric" placeholder="qualquer" aria-describedby="d-filtros" [value]="filtrosTexto().nivelAte ?? ''" (input)="mudarFiltro('nivelAte', $any($event.target).value)" />
+          <label for="f-nivel">Required level up to</label>
+          <input id="f-nivel" type="text" inputmode="numeric" placeholder="any" aria-describedby="d-filtros" [value]="filtrosTexto().nivelAte ?? ''" (input)="mudarFiltro('nivelAte', $any($event.target).value)" />
         </div>
         <div class="mini">
-          <span id="r-corrompido">Corrompido</span>
-          <app-select label="Corrompido" [sort]="false" [options]="corrompidoOpcoes" [value]="filtros().corrompido" (valueChange)="mudarCorrompido($any($event))" />
+          <span id="r-corrompido">Corrupted</span>
+          <app-select label="Corrupted" [sort]="false" [options]="corrompidoOpcoes" [value]="filtros().corrompido" (valueChange)="mudarCorrompido($any($event))" />
         </div>
       </div>
-      <p class="dica" id="d-filtros">Em branco não filtra. "Até" esconde o item que pede mais: bom para personagem baixo.</p>
+      <p class="dica" id="d-filtros">Empty means no filter. "Up to" hides items that ask for more, handy for a low level character.</p>
       <details [open]="maisAberto()" (toggle)="maisAberto.set($any($event.target).open)">
-        <summary>Mais filtros</summary>
+        <summary>More filters</summary>
         <div class="grade">
           <div class="mini">
-            <label for="f-str">Str exigida até</label>
-            <input id="f-str" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().strAte ?? ''" (input)="mudarFiltro('strAte', $any($event.target).value)" />
+            <label for="f-str">Required Str up to</label>
+            <input id="f-str" type="text" inputmode="numeric" placeholder="any" [value]="filtrosTexto().strAte ?? ''" (input)="mudarFiltro('strAte', $any($event.target).value)" />
           </div>
           <div class="mini">
-            <label for="f-dex">Dex exigida até</label>
-            <input id="f-dex" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().dexAte ?? ''" (input)="mudarFiltro('dexAte', $any($event.target).value)" />
+            <label for="f-dex">Required Dex up to</label>
+            <input id="f-dex" type="text" inputmode="numeric" placeholder="any" [value]="filtrosTexto().dexAte ?? ''" (input)="mudarFiltro('dexAte', $any($event.target).value)" />
           </div>
           <div class="mini">
-            <label for="f-int">Int exigida até</label>
-            <input id="f-int" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().intAte ?? ''" (input)="mudarFiltro('intAte', $any($event.target).value)" />
+            <label for="f-int">Required Int up to</label>
+            <input id="f-int" type="text" inputmode="numeric" placeholder="any" [value]="filtrosTexto().intAte ?? ''" (input)="mudarFiltro('intAte', $any($event.target).value)" />
           </div>
           <div class="mini">
-            <label for="f-ilvl">Item level mínimo</label>
-            <input id="f-ilvl" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().ilvlMin ?? ''" (input)="mudarFiltro('ilvlMin', $any($event.target).value)" />
+            <label for="f-ilvl">Minimum item level</label>
+            <input id="f-ilvl" type="text" inputmode="numeric" placeholder="any" [value]="filtrosTexto().ilvlMin ?? ''" (input)="mudarFiltro('ilvlMin', $any($event.target).value)" />
           </div>
           <div class="mini">
-            <label for="f-sockets">Sockets mínimo</label>
-            <input id="f-sockets" type="text" inputmode="numeric" placeholder="qualquer" [value]="filtrosTexto().socketsMin ?? ''" (input)="mudarFiltro('socketsMin', $any($event.target).value)" />
+            <label for="f-sockets">Minimum sockets</label>
+            <input id="f-sockets" type="text" inputmode="numeric" placeholder="any" [value]="filtrosTexto().socketsMin ?? ''" (input)="mudarFiltro('socketsMin', $any($event.target).value)" />
           </div>
         </div>
       </details>
     </fieldset>
 
     @if (aviso().length) {
-      <p class="nota">Esta busca também filtra por {{ aviso().join(', ') }}. Isso continua como está.</p>
+      <p class="nota">This search also filters by {{ aviso().join(', ') }}. That stays as it is.</p>
     }
 
     <div class="linha">
       <div class="campo">
-        <label class="rotulo" for="a-teto">Pagar até</label>
+        <label class="rotulo" for="a-teto">Pay up to</label>
         <div class="teto">
           <input id="a-teto" type="text" inputmode="decimal" [value]="tetoTexto()" (input)="tetoTexto.set($any($event.target).value)" />
-          <app-select label="Moeda do preço máximo" [sort]="false" [options]="moedas" [value]="moeda()" (valueChange)="moeda.set($any($event))" />
+          <app-select label="Maximum price currency" [sort]="false" [options]="moedas" [value]="moeda()" (valueChange)="moeda.set($any($event))" />
         </div>
       </div>
       <div class="campo">
-        <label class="rotulo" for="a-nome">Nome na mesa</label>
-        <input id="a-nome" type="text" maxlength="80" placeholder="Sai do item e dos atributos" [value]="nome()" (input)="editarNome($any($event.target).value)" />
+        <label class="rotulo" for="a-nome">Search name</label>
+        <input id="a-nome" type="text" maxlength="80" placeholder="Taken from the item and stats" [value]="nome()" (input)="editarNome($any($event.target).value)" />
       </div>
     </div>
 
@@ -119,8 +119,8 @@
       <p class="erro" role="alert">{{ e }}</p>
     }
     <div class="fim">
-      <button type="button" class="btn" (click)="fechar()">Cancelar</button>
-      <button type="submit" class="btn primary" [disabled]="enviando() || lendo()">{{ editando() ? 'Salvar' : 'Adicionar à mesa' }}</button>
+      <button type="button" class="btn" (click)="fechar()">Cancel</button>
+      <button type="submit" class="btn primary" [disabled]="enviando() || lendo()">{{ editando() ? 'Save' : 'Add search' }}</button>
     </div>
   </form>
 </dialog>

@@ -52,7 +52,9 @@ function registerAppIpc() {
 // Starts hidden by the clock, so the monitor is ready when the game opens.
 function applyOpenWithWindows() {
   if (!app.isPackaged) return;
+  // O registro com o nome antigo abriria um programa que não existe mais.
+  app.setLoginItemSettings({ name: 'br.cavaleirosdoredondo.app', openAtLogin: false });
   app.setLoginItemSettings({ openAtLogin: shared.config?.window?.openWithWindows === true, args: ['--na-bandeja'] });
 }
 
-Object.assign(exports, { registerAppIpc });
+Object.assign(exports, { registerAppIpc, applyOpenWithWindows });

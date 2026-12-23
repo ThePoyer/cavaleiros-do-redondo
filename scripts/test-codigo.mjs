@@ -55,26 +55,26 @@ teste('chat que quebrou a linha no meio do código', () => {
 });
 
 teste('cortado, vazio, outro texto', () => {
-  recusa(empacotar(pacote()).slice(0, 80), /cortado/);
-  recusa('', /Cole o código/);
-  recusa('bom dia', /não é um código/);
-  recusa(empacotar('isto não é json'), /não abriu/);
+  recusa(empacotar(pacote()).slice(0, 80), /arrived cut/);
+  recusa('', /Paste the import code/);
+  recusa('bom dia', /not an import code/);
+  recusa(empacotar('isto não é json'), /could not be opened/);
 });
 
 teste('bomba de compressão e lista enorme são recusadas', () => {
-  recusa('CDR1.' + zlib.gzipSync(Buffer.alloc(50 * 1024 * 1024)).toString('base64url'), /cortado/);
-  recusa(empacotar(pacote({ buscas: Array.from({ length: 25 }, () => pacote().buscas[0]) })), /limite é 24/);
-  recusa(empacotar(pacote({ buscas: [] })), /nenhuma busca/);
-  recusa(empacotar(pacote({ v: 2 })), /versão mais nova/);
+  recusa('CDR1.' + zlib.gzipSync(Buffer.alloc(50 * 1024 * 1024)).toString('base64url'), /arrived cut/);
+  recusa(empacotar(pacote({ buscas: Array.from({ length: 25 }, () => pacote().buscas[0]) })), /limit is 24/);
+  recusa(empacotar(pacote({ buscas: [] })), /no searches/);
+  recusa(empacotar(pacote({ v: 2 })), /newer version/);
 });
 
 teste('busca sem teto, sem filtro ou com teto absurdo é recusada pelo nome', () => {
   const com = (b) => empacotar(pacote({ buscas: [{ ...pacote().buscas[0], ...b }] }));
-  recusa(com({ teto: null }), /"Amulet \+3" veio sem preço/);
-  recusa(com({ teto: { valor: -1, moeda: 'divine' } }), /sem preço/);
-  recusa(com({ teto: { valor: 1, moeda: 'real' } }), /sem preço/);
-  recusa(com({ consulta: { query: { stats: [{ type: 'and', filters: [] }] } } }), /não filtra nada/);
-  recusa(com({ consulta: null }), /vazia/);
+  recusa(com({ teto: null }), /"Amulet \+3" came without a maximum price/);
+  recusa(com({ teto: { valor: -1, moeda: 'divine' } }), /without a maximum price/);
+  recusa(com({ teto: { valor: 1, moeda: 'real' } }), /without a maximum price/);
+  recusa(com({ consulta: { query: { stats: [{ type: 'and', filters: [] }] } } }), /does not filter anything/);
+  recusa(com({ consulta: null }), /is empty/);
 });
 
 teste('chave estranha não passa, protótipo não é tocado', () => {
@@ -104,7 +104,7 @@ teste('link do site com a busca dentro (H4sI) entra, e o preço do link vira sug
 });
 
 teste('link curto (sem a busca dentro) explica o que fazer', () => {
-  recusa('https://www.pathofexile.com/trade2/search/poe2/Standard/abc123XY', /copie o endereço de novo/);
+  recusa('https://www.pathofexile.com/trade2/search/poe2/Standard/abc123XY', /copy the address again/);
 });
 
 teste("busca montada na tela: Instant Buyout, mais barato primeiro, liga atual e id estável", () => {
@@ -121,10 +121,10 @@ teste("busca montada na tela: Instant Buyout, mais barato primeiro, liga atual e
 
 teste("busca montada na tela sem preço, sem filtro ou com lixo é recusada", () => {
   const ok = { query: { type: "Rattling Sceptre" } };
-  assert.throws(() => buscaManual({ nome: "x", teto: { valor: 0, moeda: "divine" }, consulta: ok }), /até quanto você paga/);
-  assert.throws(() => buscaManual({ nome: "x", teto: { valor: 2, moeda: "mirror" }, consulta: ok }), /até quanto você paga/);
-  assert.throws(() => buscaManual({ nome: "x", teto: { valor: 2, moeda: "chaos" }, consulta: { query: { stats: [] } } }), /não filtra nada/);
-  assert.throws(() => buscaManual(null), /Escolha o item/);
+  assert.throws(() => buscaManual({ nome: "x", teto: { valor: 0, moeda: "divine" }, consulta: ok }), /the most you would pay/);
+  assert.throws(() => buscaManual({ nome: "x", teto: { valor: 2, moeda: "mirror" }, consulta: ok }), /the most you would pay/);
+  assert.throws(() => buscaManual({ nome: "x", teto: { valor: 2, moeda: "chaos" }, consulta: { query: { stats: [] } } }), /does not filter anything/);
+  assert.throws(() => buscaManual(null), /Pick the item/);
   const b = buscaManual({ nome: "a\u0007b".repeat(60), teto: { valor: 2, moeda: "chaos" }, consulta: { query: { type: "Solar Amulet", filters: { trade_filters: { filters: { price: { max: 1 } } } } } } });
   assert.ok(b.nome.length <= 80 && !/\u0007/.test(b.nome));
   assert.equal(b.consulta.query.filters.trade_filters, undefined, "o teto não pode ir no filtro do site");

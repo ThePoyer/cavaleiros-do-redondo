@@ -5,6 +5,7 @@ const shared = require('../app/shared.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const hotkeys = require('./hotkeys.cjs');
 const templo = require('../templo/templo-janela.cjs');
+const precos = require('../precos/precos-janela.cjs');
 const overlays = require('../windowing/overlays.cjs');
 const overlayLifecycle = require('../windowing/overlay-lifecycle.cjs');
 const regexMenu = require('../windowing/regex-menu.cjs');
@@ -17,7 +18,7 @@ const REGEX_MAX_MS = 30000;
 function focusedOwnWindow() {
   const win = BrowserWindow.getFocusedWindow();
   if (!win) return '';
-  const roles = { mainWin: 'principal', regexWin: 'regex', priceWin: 'preço', priceTipWin: 'preço-dica', monitorWin: 'monitor', temploWin: 'templo', temploCasasWin: 'templo-casas' };
+  const roles = { mainWin: 'principal', regexWin: 'regex', priceWin: 'preço', priceTipWin: 'preço-dica', monitorWin: 'monitor', temploWin: 'templo', temploCasasWin: 'templo-casas', precosWin: 'preço na tela' };
   for (const [key, role] of Object.entries(roles)) if (shared[key] === win) return role;
   return 'outra';
 }
@@ -38,6 +39,7 @@ function syncHotkeys(fg = stableForeground()) {
   overlayLifecycle.trackGameForOverlays(fg.available && fg.poeFocused);
   monitorWindow.seguirJogo(want);
   templo.seguirJogo(want);
+  precos.seguirJogo(want);
 }
 
 let lastEnvSent = '';

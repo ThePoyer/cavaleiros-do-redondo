@@ -114,6 +114,16 @@ li {
   }
 }
 
+// A linha entre os mods do item e o resto: o botão de abrir fica nela, à esquerda, como título da parte de baixo.
+.divisor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rebite-2);
+}
+
 .limites {
   flex: none;
   display: flex;

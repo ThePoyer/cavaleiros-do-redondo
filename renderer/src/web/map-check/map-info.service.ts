@@ -2,10 +2,11 @@ import { Injectable, computed, inject } from '@angular/core';
 import { ConfigService } from '../background/config.service';
 import { DataService } from '../background/data.service';
 import { I18n } from '../i18n/i18n';
+import type { AppConfig, BuscaMapa } from '../background/models';
 import type { ParsedItem } from '../../parser/item-parser';
-import { MapInfo, parseMap } from '../../parser/map-parser';
+import { type MapInfo, parseMap } from '../../parser/map-parser';
 import { MAP_MOD_DEFAULT_RANKS, MAP_MOD_LABELS, MAP_PROP_MODS } from './map-mods-pt';
-import { MAP_PROPS, MapSearch, atLeastNum, buildMapSearch, buildMapTokens } from './map-regex';
+import { MAP_PROPS, type MapSearch, atLeastNum, buildMapSearch, buildMapTokens } from './map-regex';
 
 const RANK_COUNT = 5;
 
@@ -18,6 +19,21 @@ export function rankOfSkulls(skulls: number): number {
 }
 
 const DEFAULT_RISK_PROFILE = 'Padrão';
+
+type Mapas = AppConfig['mapInfo'];
+
+/** O preset ativo como ele fica guardado ao trocar de preset. */
+const guardado = (mi: Mapas): Mapas['profiles'][string] => ({ ranks: mi.ranks, hidden: mi.hidden, farm: mi.farmProfile || 'Currency', busca: mi.busca });
+
+/** Troca o perfil de farm ativo. Perfil que não existe mais (apagado ou renomeado) deixa tudo como está. */
+function comFarm(mi: Mapas, nome: string): Mapas {
+  const atual = mi.farmProfile || 'Currency';
+  const next = mi.farmProfiles?.[nome];
+  if (nome === atual || !next) return mi;
+  const farmProfiles = { ...mi.farmProfiles, [atual]: { interest: mi.interest, mins: mi.mins } };
+  delete farmProfiles[nome];
+  return { ...mi, farmProfile: nome, farmProfiles, interest: next.interest, mins: next.mins };
+}
 
 @Injectable({ providedIn: 'root' })
 export class MapInfoService {
@@ -71,23 +87,39 @@ export class MapInfoService {
     return [cur, ...Object.keys(mi.profiles ?? {}).filter((n) => n !== cur)].sort((a, b) => a.localeCompare(b));
   });
 
+  /** O preset leva junto o perfil de farm e as opções da busca que ele usava. */
   switchProfile(name: string): void {
     this.cfg.update((c) => {
       const mi = c.mapInfo;
       if (name === mi.profile) return c;
-      const profiles = { ...(mi.profiles ?? {}), [mi.profile || 'Padrão']: { ranks: mi.ranks, hidden: mi.hidden } };
+      const profiles = { ...(mi.profiles ?? {}), [mi.profile || 'Padrão']: guardado(mi) };
       const next = profiles[name] ?? { ranks: {}, hidden: {} };
       delete profiles[name];
-      return { ...c, mapInfo: { ...mi, profile: name, profiles, ranks: next.ranks, hidden: next.hidden } };
+      const mapInfo = { ...mi, profile: name, profiles, ranks: next.ranks, hidden: next.hidden, busca: next.busca ?? mi.busca };
+      return { ...c, mapInfo: next.farm ? comFarm(mapInfo, next.farm) : mapInfo };
     });
   }
+
+  /** A busca pronta de cada preset, com o ativo na frente: é o que o F6 mostra. */
+  readonly prontas = computed((): AppConfig['mapInfo']['prontas'] => {
+    const mi = this.cfg.config().mapInfo;
+    const atual = mi.profile || DEFAULT_RISK_PROFILE;
+    return [atual, ...this.profileNames().filter((n) => n !== atual)]
+      .map((nome) => {
+        const p = mi.profiles?.[nome];
+        const visto = nome === atual || !p ? mi : { ...(p.farm ? comFarm(mi, p.farm) : mi), ranks: p.ranks, busca: p.busca ?? mi.busca };
+        // O preset de fábrica é guardado com o nome antigo; quem lê vê o da língua do app.
+        return { nome: nome === DEFAULT_RISK_PROFILE ? this.i18n.t('map.profile.default') : nome, texto: this.buscaDe(visto, visto.busca).text };
+      })
+      .filter((x) => x.texto);
+  });
 
   createProfile(name: string): void {
     name = name.trim();
     if (!name || this.profileNames().includes(name)) return;
     this.cfg.update((c) => {
       const mi = c.mapInfo;
-      const profiles = { ...(mi.profiles ?? {}), [mi.profile || 'Padrão']: { ranks: mi.ranks, hidden: mi.hidden } };
+      const profiles = { ...(mi.profiles ?? {}), [mi.profile || 'Padrão']: guardado(mi) };
       return { ...c, mapInfo: { ...mi, profile: name, profiles } };
     });
   }
@@ -101,7 +133,8 @@ export class MapInfoService {
       const profiles = { ...(mi.profiles ?? {}) };
       const next = profiles[others[0]];
       delete profiles[others[0]];
-      return { ...c, mapInfo: { ...mi, profile: others[0], profiles, ranks: next.ranks, hidden: next.hidden } };
+      const mapInfo = { ...mi, profile: others[0], profiles, ranks: next.ranks, hidden: next.hidden, busca: next.busca ?? mi.busca };
+      return { ...c, mapInfo: next.farm ? comFarm(mapInfo, next.farm) : mapInfo };
     });
   }
 
@@ -134,12 +167,13 @@ export class MapInfoService {
     if (!to || to === from || this.farmNames().includes(to)) return;
     this.cfg.update((c) => {
       const mi = c.mapInfo;
-      if ((mi.farmProfile || 'Currency') === from) return { ...c, mapInfo: { ...mi, farmProfile: to } };
+      const profiles = Object.fromEntries(Object.entries(mi.profiles ?? {}).map(([n, p]) => [n, p.farm === from ? { ...p, farm: to } : p]));
+      if ((mi.farmProfile || 'Currency') === from) return { ...c, mapInfo: { ...mi, profiles, farmProfile: to } };
       const farmProfiles = { ...(mi.farmProfiles ?? {}) };
       if (!farmProfiles[from]) return c;
       farmProfiles[to] = farmProfiles[from];
       delete farmProfiles[from];
-      return { ...c, mapInfo: { ...mi, farmProfiles } };
+      return { ...c, mapInfo: { ...mi, profiles, farmProfiles } };
     });
   }
 
@@ -170,7 +204,7 @@ export class MapInfoService {
       while (this.profileNames().includes(name)) name += ' (2)';
       this.cfg.update((c) => {
         const mi = c.mapInfo;
-        const profiles = { ...(mi.profiles ?? {}), [mi.profile || 'Padrão']: { ranks: mi.ranks, hidden: mi.hidden } };
+        const profiles = { ...(mi.profiles ?? {}), [mi.profile || 'Padrão']: guardado(mi) };
         return { ...c, mapInfo: { ...mi, profile: name, profiles, ranks, hidden } };
       });
       return name;
@@ -182,27 +216,32 @@ export class MapInfoService {
   // Client language: the search compares with the text the game shows.
   private readonly tokens = computed(() => buildMapTokens(this.data.mapMods(), this.data.namesMode()));
 
-  searchBy(o: { avoid: boolean; avoidSkulls: number; find: boolean; minStars: number; all: boolean }): MapSearch {
+  searchBy(o: BuscaMapa): MapSearch {
+    return this.buscaDe(this.cfg.config().mapInfo, o);
+  }
+
+  private buscaDe(mi: AppConfig['mapInfo'], o: BuscaMapa): MapSearch {
+    const rank = (id: string) => mi.ranks[id] ?? MAP_MOD_DEFAULT_RANKS[id] ?? 0;
+    const interest = (id: string) => mi.interest?.[id] ?? 0;
     const mods = this.data.mapMods().filter((m) => m.id !== '000' && !m.legacy);
     const avoidMin = rankOfSkulls(Math.max(1, o.avoidSkulls));
     const avoid = mods
-      .filter((m) => !m.prop && this.rank(m.id) >= avoidMin)
-      .sort((a, b) => this.rank(b.id) - this.rank(a.id))
+      .filter((m) => !m.prop && rank(m.id) >= avoidMin)
+      .sort((a, b) => rank(b.id) - rank(a.id))
       .map((m) => m.id);
     const want = mods
-      .filter((m) => this.interest(m.id) >= Math.max(1, o.minStars))
-      .sort((a, b) => this.interest(b.id) - this.interest(a.id))
+      .filter((m) => interest(m.id) >= Math.max(1, o.minStars))
+      .sort((a, b) => interest(b.id) - interest(a.id))
       .map((m) => m.id);
     return buildMapSearch(
       { avoid, want, findMode: o.all ? 'all' : 'any', mins: {}, useAvoid: o.avoid, useFind: o.find },
-      this.searchTokens(),
+      this.searchTokens(mi.mins ?? {}),
     );
   }
 
   // Starred properties become "value >= minimum" (any positive value without one).
-  private searchTokens(): Map<string, string> {
+  private searchTokens(mins: Record<string, number>): Map<string, string> {
     const map = new Map(this.tokens());
-    const mins = this.cfg.config().mapInfo.mins ?? {};
     for (const p of MAP_PROP_MODS) {
       const prop = MAP_PROPS.find((x) => x.key === p.key);
       if (prop) map.set(p.id, (this.data.namesMode() === 'pt' ? prop.ptPrefix : prop.prefix) + atLeastNum(Math.max(1, mins[p.key] ?? 0)) + '%');
@@ -231,12 +270,8 @@ export class MapInfoService {
 
   switchFarm(name: string): void {
     this.cfg.update((c) => {
-      const mi = c.mapInfo;
-      if (name === mi.farmProfile) return c;
-      const farmProfiles = { ...(mi.farmProfiles ?? {}), [mi.farmProfile || 'Currency']: { interest: mi.interest, mins: mi.mins } };
-      const next = farmProfiles[name] ?? { interest: {}, mins: {} };
-      delete farmProfiles[name];
-      return { ...c, mapInfo: { ...mi, farmProfile: name, farmProfiles, interest: next.interest, mins: next.mins } };
+      if (name === c.mapInfo.farmProfile) return c;
+      return { ...c, mapInfo: comFarm({ ...c.mapInfo, farmProfiles: { [name]: { interest: {}, mins: {} }, ...c.mapInfo.farmProfiles } }, name) };
     });
   }
 

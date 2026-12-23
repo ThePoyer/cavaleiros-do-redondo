@@ -24,6 +24,8 @@ const DATA_TTL_MS = 12 * 60 * 60 * 1000;
 const FAIL_TTL_MS = 3 * 60 * 1000;
 // Same names as the trade "static" group ids.
 const NINJA_TYPES = new Set(['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium']);
+// Uniques, cotados por outro endereço do poe.ninja. Os mesmos de tools/precos/gerar_uniques.py.
+const TIPOS_UNIQUE = new Set(['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'UniqueFlasks', 'UniqueCharms', 'UniqueJewels', 'UniqueSanctumRelics', 'UniqueTablets']);
 
 // The site has a rule its headers never show. Measured on 15/12/2026, three times: at about 30 requests of ANY kind (search
 // plus listings) in a couple of minutes it answers 429 with a 600 s penalty that covers everything, while the header still
@@ -36,7 +38,6 @@ const LONG_WINDOW_S = 3600;
 // Waiting exactly the advertised time sometimes earns another 429 (player report, r/pathofexiledev).
 const PENALTY_SLACK_S = 10;
 
-const { tr } = require('../app/lang.cjs');
 
 class TradeError extends Error {
   constructor(message, extra = {}) {
@@ -153,8 +154,8 @@ class TradeClient {
   }
 
   userAgent() {
-    const base = (app.userAgentFallback || '').replace(/\s+Electron\/\S+/i, '').replace(/\s+cavaleiros-do-redondo\/\S+/i, '');
-    return `${base} CavaleirosDoRedondo/${app.getVersion()}`.trim();
+    const base = (app.userAgentFallback || '').replace(/\s+Electron\/\S+/i, '').replace(/\s+poe2-round-radar\/\S+/i, '');
+    return `${base} PoE2RoundRadar/${app.getVersion()}`.trim();
   }
 
   // After the player passes the site check, failed loads are asked again right away.
@@ -189,20 +190,20 @@ class TradeClient {
     const wait = Math.max(0, ...[...gates, 'all'].map((name) => this.gates[name].peekMs()));
     if (wait < MAX_WAIT_MS) return;
     const s = Math.ceil(wait / 1000);
-    throw new TradeError(tr(`Aguarde ${s} s para pesquisar de novo.`, `Wait ${s} s before searching again.`), { retry: s });
+    throw new TradeError(`Wait ${s} s before searching again.`, { retry: s });
   }
 
   // Minutes matter here: a clock time is easier to act on than "wait 587 s".
   waitError(until) {
     const s = Math.ceil((until - Date.now()) / 1000);
-    const at = new Date(until).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    return new TradeError(s > 90 ? tr(`O site de trade bloqueou pesquisas até ${at}.`, `The trade site blocked searches until ${at}.`) : tr(`Aguarde ${s} s para pesquisar de novo.`, `Wait ${s} s before searching again.`), { retry: s, until, code: s > 90 ? 'penalty' : '' });
+    const at = new Date(until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return new TradeError(s > 90 ? `The trade site blocked searches until ${at}.` : `Wait ${s} s before searching again.`, { retry: s, until, code: s > 90 ? 'penalty' : '' });
   }
 
   // Never signed in: the app has no account and keeps no session of the trade site.
   async http(url, { method = 'GET', body, gate, fresh, maxWaitMs = MAX_WAIT_MS } = {}) {
     const host = new URL(url).host;
-    if (!ALLOWED_HOSTS.has(host)) throw new TradeError(tr('Host não permitido', 'Host not allowed'));
+    if (!ALLOWED_HOSTS.has(host)) throw new TradeError('Host not allowed');
     const until = this.hostBlockedUntil.get(host) || 0;
     // During a penalty even the site's own lists (leagues, stats) answer 429 (seen on 15/12/2026): nothing is sent.
     if (until > Date.now()) throw this.waitError(until);
@@ -213,7 +214,7 @@ class TradeClient {
     for (let wait = waitMs(); wait > 0; wait = waitMs()) {
       if (waited + wait > maxWaitMs) {
         const s = Math.ceil(wait / 1000);
-        throw new TradeError(tr(`Aguarde ${s} s para pesquisar de novo.`, `Wait ${s} s before searching again.`), { retry: s });
+        throw new TradeError(`Wait ${s} s before searching again.`, { retry: s });
       }
       await new Promise((r) => setTimeout(r, wait));
       waited += wait;
@@ -238,7 +239,7 @@ class TradeClient {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
     } catch (err) {
-      throw new TradeError(tr('Sem conexão com o site de trade.', 'No connection to the trade site.'), { network: true, detail: String(err && err.message) });
+      throw new TradeError('No connection to the trade site.', { network: true, detail: String(err && err.message) });
     }
     this.log('preço: pedido', { path: new URL(url).pathname.slice(0, 40), ms: Date.now() - t0, status: res.status });
     if (gate) this.gates[gate].sync(res.headers);
@@ -252,7 +253,7 @@ class TradeClient {
     try {
       text = await res.text();
     } catch (err) {
-      throw new TradeError(tr('Sem conexão com o site de trade.', 'No connection to the trade site.'), { network: true, detail: String(err && err.message) });
+      throw new TradeError('No connection to the trade site.', { network: true, detail: String(err && err.message) });
     }
     let json = null;
     try {
@@ -264,11 +265,11 @@ class TradeClient {
       const blocked = res.status === 403 && json === null;
       // A check page can be passed by the player in the check window.
       if (blocked && ggg)
-        throw new TradeError(tr('O site de trade pediu uma verificação. Abra a verificação, passe por ela e tente de novo.', 'The trade site asked for a check. Open the check, pass it and try again.'), { status: 403, blocked, code: 'blocked' });
-      const msg = json?.error?.message || (res.status === 403 ? tr('O site de trade recusou o acesso (403).', 'The trade site refused access (403).') : tr(`Resposta inesperada do site (${res.status}).`, `Unexpected response from the site (${res.status}).`));
+        throw new TradeError('The trade site asked for a check. Open the check, pass it and try again.', { status: 403, blocked, code: 'blocked' });
+      const msg = json?.error?.message || (res.status === 403 ? 'The trade site refused access (403).' : `Unexpected response from the site (${res.status}).`);
       throw new TradeError(msg, { status: res.status, blocked });
     }
-    if (json.error) throw new TradeError(json.error.message || tr('Erro do site de trade.', 'Trade site error.'), { code: json.error.code });
+    if (json.error) throw new TradeError(json.error.message || 'Trade site error.', { code: json.error.code });
     return json;
   }
 
@@ -283,7 +284,7 @@ class TradeClient {
     let list = (j.result || []).map((l) => ({ id: l.id, text: l.text || l.id }));
     // Site closed for us: poe.ninja also knows the league names, and the monitor needs one to start.
     if (!list.length) list = (st?.economyLeagues || []).filter((l) => l?.name).map((l) => ({ id: l.name, text: l.name }));
-    if (!list.length) throw this.failed('leagues', j.err || new TradeError(tr('Sem conexão com o site de trade.', 'No connection to the trade site.'), { network: true }));
+    if (!list.length) throw this.failed('leagues', j.err || new TradeError('No connection to the trade site.', { network: true }));
     let suggested = '';
     try {
       const cur = (st?.economyLeagues || []).find((l) => l.indexed && !l.hardcore && l.name !== 'Standard' && list.some((x) => x.id === l.name));
@@ -379,8 +380,8 @@ class TradeClient {
   }
 
   async fetchListings(ids, queryId, { fresh = false, maxWaitMs } = {}) {
-    if (!Array.isArray(ids) || !ids.length || ids.length > 10) throw new TradeError(tr('Lote inválido', 'Invalid batch'));
-    if (!/^[A-Za-z0-9_-]+$/.test(queryId) || ids.some((i) => !/^[a-f0-9]+$/i.test(i))) throw new TradeError(tr('Consulta inválida', 'Invalid query'));
+    if (!Array.isArray(ids) || !ids.length || ids.length > 10) throw new TradeError('Invalid batch');
+    if (!/^[A-Za-z0-9_-]+$/.test(queryId) || ids.some((i) => !/^[a-f0-9]+$/i.test(i))) throw new TradeError('Invalid query');
     const key = 'fetch:' + ids.join(',');
     const hit = fresh ? undefined : this.cached(key, CACHE_TTL_MS);
     if (hit) return hit;
@@ -417,7 +418,7 @@ class TradeClient {
 
   // Prices in Divine; a failed download keeps the old prices, but with `force` the failure is reported.
   async ninja(league, type, force = false) {
-    if (!NINJA_TYPES.has(type)) return null;
+    if (!NINJA_TYPES.has(type) && !TIPOS_UNIQUE.has(type)) return null;
     const key = `${league}:${type}`;
     let entry = this.prices.get(key);
     if (!entry) this.prices.set(key, (entry = { league, type, value: null, interest: 0, loading: null }));
@@ -463,7 +464,25 @@ class TradeClient {
     this.priceTimer.unref?.();
   }
 
+  /**
+   * Uniques pelo nome. O mesmo unique tem várias linhas (a base comum, a Runeforged, a corrompida): fica a mais anunciada, que é a que se
+   * acha no chão, e `mais` avisa que outra versão vale bem mais.
+   */
+  async fetchUniques(league, type) {
+    const j = await this.http(`${NINJA}/poe2/api/economy/stash/current/item/overview?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`, { fresh: true });
+    const porNome = new Map();
+    for (const l of j.lines || []) if (l?.name && l.primaryValue > 0) porNome.set(l.name, [...(porNome.get(l.name) ?? []), l]);
+    const lines = {};
+    for (const [nome, versoes] of porNome) {
+      const comuns = versoes.filter((v) => !v.corrupted);
+      const base = (comuns.length ? comuns : versoes).reduce((a, b) => ((b.listingCount || 0) > (a.listingCount || 0) ? b : a));
+      lines[nome] = { name: nome, value: base.primaryValue, mais: comuns.some((v) => v.primaryValue > base.primaryValue * 2), change: base.sparkLine?.totalChange ?? null, volume: base.listingCount ?? null, detailsId: base.detailsId || '', image: base.icon || '', spark: [] };
+    }
+    return { rates: j.core?.rates || {}, primary: j.core?.primary || 'divine', lines, unpriced: {}, at: Date.now() };
+  }
+
   async fetchPrices(league, type) {
+    if (TIPOS_UNIQUE.has(type)) return this.fetchUniques(league, type);
     // Always revalidated: our memory is the cache, so `at` is the real time of the prices.
     const j = await this.http(`${NINJA}/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`, { fresh: true });
     const names = new Map((j.items || []).map((i) => [i.id, i]));

@@ -14,9 +14,9 @@ const MOEDAS = [
 ];
 
 const CORROMPIDO = [
-  { value: 'qualquer', label: 'Tanto faz' },
-  { value: 'nao', label: 'Sem corrompido' },
-  { value: 'sim', label: 'Só corrompido' },
+  { value: 'qualquer', label: 'Either' },
+  { value: 'nao', label: 'Not corrupted' },
+  { value: 'sim', label: 'Corrupted only' },
 ];
 
 type CampoNumero = Exclude<keyof Filtros, 'corrompido'>;
@@ -169,14 +169,14 @@ export class AdicionarItemComponent {
   protected async adicionar(): Promise<void> {
     if (this.enviando() || this.lendo()) return;
     const teto = lerNumero(this.tetoTexto());
-    if (!this.tipo() && !this.atributos().length) return this.erro.set('Escolha o item ou pelo menos um atributo.');
-    if (teto === null || !(teto > 0)) return this.erro.set('Diga até quanto você paga.');
+    if (!this.tipo() && !this.atributos().length) return this.erro.set('Pick the item or at least one stat.');
+    if (teto === null || !(teto > 0)) return this.erro.set('Set the most you would pay.');
     // Número que não leu (letra, negativo) não some calado: a busca sairia mais larga do que ele pediu.
     const ruim = Object.entries(this.filtrosTexto()).find(([k, t]) => String(t ?? '').trim() && !((this.filtros()[k as CampoNumero] ?? -1) >= 0));
-    if (ruim) return this.erro.set('Um dos filtros não é um número. Corrija ou apague o campo.');
+    if (ruim) return this.erro.set('One of the filters is not a number. Fix it or clear the field.');
     const consulta = montarConsulta(this.tipo(), this.atributos(), this.resto(), this.filtros());
     // O site recusa busca grande demais para quem não tem login; melhor saber agora do que ver a busca parada na mesa.
-    if (complexidade(consulta) > LIMITE_SEM_LOGIN) return this.erro.set('Busca grande demais para o site sem login. Tire um atributo (o Spirit sozinho conta por seis).');
+    if (complexidade(consulta) > LIMITE_SEM_LOGIN) return this.erro.set('Too big for the site without a login. Remove a stat.');
     this.enviando.set(true);
     const entrada = { nome: this.nome(), slot: this.tipo()?.slot ?? '', teto: { valor: teto, moeda: this.moeda() }, consulta };
     const id = this.editando();

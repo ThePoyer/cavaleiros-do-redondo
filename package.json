@@ -1,11 +1,11 @@
 {
-  "name": "cavaleiros-do-redondo",
-  "productName": "Cavaleiros do Redondo",
-  "version": "0.2.3",
-  "description": "Overlay de Path of Exile 2: preço de venda recomendado, regex e monitor de mercado",
+  "name": "poe2-round-radar",
+  "productName": "PoE2 Round Radar",
+  "version": "0.3.0",
+  "description": "Path of Exile 2 overlay: price check, trade radar, regex, temple and ritual helpers",
   "private": true,
   "license": "MIT",
-  "author": "Cavaleiros do Redondo",
+  "author": "PoE2 Round Radar",
   "main": "main/src/main.cjs",
   "scripts": {
     "ng": "ng",
@@ -26,6 +26,9 @@
     "test:mouse-perto": "node --no-warnings scripts/test-mouse-perto.mjs",
     "test:templo": "node --no-warnings scripts/test-templo.mjs",
     "test:templo-regras": "node --no-warnings scripts/test-templo-regras.mjs",
+    "test:precos": "node --no-warnings scripts/test-precos.mjs",
+    "test:ritual": "node --no-warnings scripts/test-ritual.mjs",
+    "test:mapas": "node --no-warnings scripts/test-mapas.mjs",
     "test:monitor": "node --no-warnings scripts/test-monitor.mjs",
     "test:one-press": "node --no-warnings scripts/test-one-press.mjs",
     "test:price-filters": "node --no-warnings scripts/test-price-filters.mjs",
@@ -55,6 +58,7 @@
     "@angular/router": "^22.3.0",
     "@fontsource/fira-sans-condensed": "^5.3.1",
     "@fontsource/grenze": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "knip": "^6.51.1",
@@ -63,8 +67,8 @@
     "typescript": "~6.0.2"
   },
   "build": {
-    "appId": "br.cavaleirosdoredondo.app",
-    "productName": "Cavaleiros do Redondo",
+    "appId": "io.github.thepoyer.poe2roundradar",
+    "productName": "PoE2 Round Radar",
     "copyright": "MIT",
     "directories": {
       "output": "release",
@@ -72,7 +76,7 @@
     },
     "files": [
       "main/src/**",
-      "dist/cavaleiros-do-redondo/browser/**",
+      "dist/poe2-round-radar/browser/**",
       "package.json",
       "LICENSE",
       "NOTICE.md"

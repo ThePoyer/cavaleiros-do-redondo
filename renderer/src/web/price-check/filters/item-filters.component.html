@@ -4,10 +4,10 @@
       <p class="nota">{{ p.reason | t: { cls: p.reasonArg ?? '?' } }}</p>
     }
     <div class="linha">
-      <span class="rotulo">Buscar por</span>
+      <span class="rotulo">Search by</span>
       @if (p.canToggleBase) {
-        <button class="escolha" (click)="state.setFilter('byBase', !p.filters.byBase)" title="Clique para trocar entre a base exata e qualquer base do mesmo tipo">
-          {{ (p.filters.byBase ? p.baseType : 'Qualquer ' + p.categoryLabel) | game }}
+        <button class="escolha" (click)="state.setFilter('byBase', !p.filters.byBase)" title="Click to switch between this base and any base of the same type">
+          {{ (p.filters.byBase ? p.baseType : 'Any ' + p.categoryLabel) | game }}
         </button>
       } @else {
         <span class="fixo">{{ (p.unique ? p.unique.name : p.fixedLabel) | game }}</span>
@@ -15,11 +15,11 @@
       @if (!p.gem) {
         @let rar = rarityShown(p);
         @if (!p.unique && rar !== 'unique') {
-          <button class="escolha" (click)="cycleRarity(rar)" title="Clique para trocar a raridade">{{ 'price.rarityChip.' + rar | t }}</button>
+          <button class="escolha" (click)="cycleRarity(rar)" title="Click to change the rarity">{{ 'price.rarityChip.' + rar | t }}</button>
         }
       }
       @if (p.canBase) {
-        <button class="escolha" (click)="togglePreset()" title="Compara pelo valor da base para craft, sem os mods">{{ p.preset === 'base' ? 'Preço da base' : 'Preço com os mods' }}</button>
+        <button class="escolha" (click)="togglePreset()" title="Compares the base as a crafting base, without the mods">{{ p.preset === 'base' ? 'Price as a base' : 'Price with mods' }}</button>
       }
     </div>
 
@@ -29,12 +29,12 @@
           @let nf = p.filters[c.key];
           <label class="numero" [class.on]="nf.enabled">
             <input type="checkbox" [checked]="nf.enabled" (change)="toggleNum(c.key)" />
-            {{ c.label | t }}{{ c.maxOnly ? ' até' : '' }}
+            {{ c.label | t }}{{ c.maxOnly ? ' up to' : '' }}
             @if (!c.maxOnly) {
-              <app-num [value]="nf.min" hint="Mínimo. Role a roda do mouse ou clique para digitar." placeholder="mín" (valueChange)="setNum(c.key, { min: $event })" />
+              <app-num [value]="nf.min" hint="Minimum. Scroll the mouse wheel or click to type." placeholder="min" (valueChange)="setNum(c.key, { min: $event })" />
             }
             @if (c.max || c.maxOnly) {
-              <app-num [value]="nf.max" hint="Máximo. Role a roda do mouse ou clique para digitar." placeholder="máx" (valueChange)="setNum(c.key, { max: $event })" />
+              <app-num [value]="nf.max" hint="Maximum. Scroll the mouse wheel or click to type." placeholder="max" (valueChange)="setNum(c.key, { max: $event })" />
             }
           </label>
         }
@@ -43,22 +43,22 @@
 
     <div class="linha">
       @if (!p.isWaystone) {
-        <button class="escolha" [class.on]="p.filters.corrupted !== 'any'" (click)="cycleCorrupted()" title="Clique para trocar">{{ p.filters.corrupted === 'yes' ? 'Só Corrupted' : p.filters.corrupted === 'no' ? 'Sem Corrupted' : 'Corrupted ou não' }}</button>
+        <button class="escolha" [class.on]="p.filters.corrupted !== 'any'" (click)="cycleCorrupted()" title="Click to change">{{ p.filters.corrupted === 'yes' ? 'Corrupted only' : p.filters.corrupted === 'no' ? 'Not Corrupted' : 'Corrupted or not' }}</button>
       }
       @if (showFlags()) {
-        <button class="escolha" [class.on]="p.filters.mirrored !== 'any'" (click)="cycleFlag('mirrored')" title="Clique para trocar">{{ p.filters.mirrored === 'yes' ? 'Só Mirrored' : p.filters.mirrored === 'no' ? 'Sem Mirrored' : 'Mirrored ou não' }}</button>
+        <button class="escolha" [class.on]="p.filters.mirrored !== 'any'" (click)="cycleFlag('mirrored')" title="Click to change">{{ p.filters.mirrored === 'yes' ? 'Mirrored only' : p.filters.mirrored === 'no' ? 'Not Mirrored' : 'Mirrored or not' }}</button>
       }
       @if (p.foilItem) {
-        <button class="escolha" [class.on]="p.filters.foil === 'yes'" (click)="cycleFlag('foil')">{{ p.filters.foil === 'yes' ? 'Só Foil' : 'Foil ou não' }}</button>
+        <button class="escolha" [class.on]="p.filters.foil === 'yes'" (click)="cycleFlag('foil')">{{ p.filters.foil === 'yes' ? 'Foil only' : 'Foil or not' }}</button>
       }
       @if (p.stats.length && !p.fixedRange) {
-        <button class="escolha" (click)="state.setExact(!state.isExact())" title="Com folga, um mod de 78 compara com itens de 70 para cima">{{ state.isExact() ? 'Números exatos' : 'Números com 10% de folga' }}</button>
+        <button class="escolha" (click)="state.setExact(!state.isExact())" title="With slack, a 78 roll compares with items from 70 up">{{ state.isExact() ? 'Exact numbers' : 'Numbers with 10% slack' }}</button>
       }
     </div>
 
     @if (p.candidates.length) {
       <div class="linha">
-        <span class="rotulo">Pode ser</span>
+        <span class="rotulo">Could be</span>
         @for (c of p.candidates; track c) {
           <button class="escolha" (click)="pickUnique(c)">{{ c | game }}</button>
         }

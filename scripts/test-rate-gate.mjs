@@ -186,7 +186,7 @@ await test('429 de verdade: um pedido recusado para busca E anúncio, sem insist
   const checkWindow = require('../main/src/trade/trade-check-window.cjs');
   checkWindow.siteUserAgent = () => 'teste';
   checkWindow.siteSession = () => ({ fetch: async () => (pedidos++, new Response('{"error":{"code":3,"message":"Rate limit exceeded"}}', { status: 429, headers: { 'retry-after': '600', 'x-rate-limit-rules': 'Ip', 'x-rate-limit-ip': '50:300:300', 'x-rate-limit-ip-state': '22:300:0' } })) });
-  await assert.rejects(c.fetchListings(['ab'], 'q'), (err) => err.status === 429 && err.code === 'penalty' && /bloqueou pesquisas até/.test(err.message));
+  await assert.rejects(c.fetchListings(['ab'], 'q'), (err) => err.status === 429 && err.code === 'penalty' && /blocked searches until/.test(err.message));
   await assert.rejects(c.search('Liga', { q: 1 }), (err) => err.code === 'penalty');
   await assert.rejects(c.fetchListings(['cd'], 'q'), (err) => err.code === 'penalty');
   assert.equal(pedidos, 1, 'insistiu durante o castigo');

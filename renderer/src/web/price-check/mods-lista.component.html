@@ -1,63 +1,80 @@
 @if (lista().length) {
   <section>
     <div class="topo">
-      <h2>Comparar por</h2>
-      <button class="link-btn" (click)="state.maisFiltros.set(!state.maisFiltros())" [attr.aria-expanded]="state.maisFiltros()">{{ state.maisFiltros() ? 'Menos filtros' : 'Mais filtros' }}</button>
+      <h2>Compare by</h2>
+      <button class="link-btn" (click)="state.maisFiltros.set(!state.maisFiltros())" [attr.aria-expanded]="state.maisFiltros()">{{ state.maisFiltros() ? 'Fewer filters' : 'More filters' }}</button>
     </div>
     @if (grupos().size > 1) {
       <p class="legenda" aria-hidden="true">
         @if (grupos().has('mod')) {
-          <span class="g-mod">mod do item</span>
+          <span class="g-mod">item mod</span>
+        }
+        @if (grupos().has('base')) {
+          <span class="g-base">base and rune</span>
         }
         @if (grupos().has('total')) {
           <span class="g-total">total</span>
         }
-        @if (grupos().has('base')) {
-          <span class="g-base">base e runa</span>
-        }
       </p>
     }
-    <ul>
-      @for (s of mostrados(); track s.key + s.text) {
-        <li [class.on]="s.enabled" [class]="'g-' + grupo(s)">
-          <button class="marca" role="checkbox" [attr.aria-checked]="s.enabled" (click)="alternar(s)">
-            <span class="caixa" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 6.3 5 8.7l4.6-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-            <span class="mod">
-              @for (p of partes(game.filter(s)); track $index) {@if (p.n) {<b>{{ p.t }}</b>} @else {{{ p.t }}}}
-              @if (origem(s); as o) {
-                <small>{{ o }}</small>
-              }
-              @if (s.tier != null) {
-                <small [title]="'Tier ' + s.tier + (s.tier === 1 ? ', o melhor que existe' : '')">T{{ s.tier }}</small>
-              }
-            </span>
-          </button>
-          @if (s.value !== null) {
-            <span class="limites">
-              <app-num [value]="s.min" hint="Mínimo. Role a roda do mouse ou clique para digitar." placeholder="mín" [floor]="-9999" (valueChange)="minimo(s, $event)" />
-              @if (s.max !== null || state.maisFiltros()) {
-                <app-num [value]="s.max" hint="Máximo. Role a roda do mouse ou clique para digitar." placeholder="máx" [floor]="-9999" (valueChange)="maximo(s, $event)" />
-              }
-            </span>
+    @if (topo().length) {
+      <ul>
+        @for (s of topo(); track s.key + s.text) {
+          <ng-container [ngTemplateOutlet]="linha" [ngTemplateOutletContext]="{ $implicit: s }" />
+        }
+      </ul>
+    }
+    @if (qtdBaixo()) {
+      @if (topo().length) {
+        <div class="divisor">
+          <button class="link-btn" (click)="state.maisMods.set(!state.maisMods())" [attr.aria-expanded]="aberto()">{{ aberto() ? 'Hide ' + nomeBaixo() : 'Show ' + nomeBaixo() + ' (' + qtdBaixo() + ')' }}</button>
+        </div>
+      }
+      @if (baixoMostrado().length) {
+        <ul>
+          @for (s of baixoMostrado(); track s.key + s.text) {
+            <ng-container [ngTemplateOutlet]="linha" [ngTemplateOutletContext]="{ $implicit: s }" />
           }
-        </li>
+        </ul>
       }
-    </ul>
-    <div class="pe">
-      @if (guardados()) {
-        <button class="link-btn" (click)="state.maisMods.set(!state.maisMods())">{{ state.maisMods() ? 'Mostrar só os principais' : 'Mostrar mais ' + guardados() + (guardados() === 1 ? ' mod' : ' mods') }}</button>
-      }
-      @if (state.dirty()) {
-        <button class="btn primary small" (click)="state.search(true)" [disabled]="svc.busy()">Buscar de novo</button>
-      }
-    </div>
+    }
+    @if (state.dirty()) {
+      <div class="pe">
+        <button class="btn primary small" (click)="state.search(true)" [disabled]="svc.busy()">Search again</button>
+      </div>
+    }
     @if (state.plan()?.statsIgnored) {
-      <p class="nota">Item com duas corrupções: o preço vem da base, então nenhum mod entra sozinho na busca.</p>
+      <p class="nota">Double corrupted item: the price comes from the base, so no mod is added on its own.</p>
     }
     @if (state.plan()?.unmatched; as sem) {
       @if (sem.length) {
-        <p class="nota" [title]="sem.join('\n')">{{ sem.length === 1 ? 'Um mod não existe' : sem.length + ' mods não existem' }} na busca do site e ficou de fora.</p>
+        <p class="nota" [title]="sem.join('\n')">{{ sem.length === 1 ? 'One mod is' : sem.length + ' mods are' }} not in the site search and left out.</p>
       }
     }
   </section>
 }
+
+<ng-template #linha let-s>
+  <li [class.on]="s.enabled" [class]="'g-' + grupo(s)">
+    <button class="marca" role="checkbox" [attr.aria-checked]="s.enabled" (click)="alternar(s)">
+      <span class="caixa" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 6.3 5 8.7l4.6-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+      <span class="mod">
+        @for (p of partes(game.filter(s)); track $index) {@if (p.n) {<b>{{ p.t }}</b>} @else {{{ p.t }}}}
+        @if (origem(s); as o) {
+          <small>{{ o }}</small>
+        }
+        @if (s.tier != null) {
+          <small [title]="'Tier ' + s.tier + (s.tier === 1 ? ', the best there is' : '')">T{{ s.tier }}</small>
+        }
+      </span>
+    </button>
+    @if (s.value !== null) {
+      <span class="limites">
+        <app-num [value]="s.min" hint="Minimum. Scroll the mouse wheel or click to type." placeholder="min" [floor]="-9999" (valueChange)="minimo(s, $event)" />
+        @if (s.max !== null || state.maisFiltros()) {
+          <app-num [value]="s.max" hint="Maximum. Scroll the mouse wheel or click to type." placeholder="max" [floor]="-9999" (valueChange)="maximo(s, $event)" />
+        }
+      </span>
+    }
+  </li>
+</ng-template>

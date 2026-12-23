@@ -2,13 +2,13 @@
 const path = require('node:path');
 const { app } = require('electron');
 
-const APP_NAME = 'Cavaleiros do Redondo';
+const APP_NAME = 'PoE2 Round Radar';
 
 // The installed app never loads its windows from another address.
 const DEV_URL = app.isPackaged ? '' : process.env.ELECTRON_DEV_URL || '';
 
 const PRELOAD = path.join(__dirname, '..', 'preload.cjs');
-const RENDERER_DIR = path.join(__dirname, '..', '..', '..', 'dist', 'cavaleiros-do-redondo', 'browser');
+const RENDERER_DIR = path.join(__dirname, '..', '..', '..', 'dist', 'poe2-round-radar', 'browser');
 
 // Windows timers tick in ~15.6 ms steps: 16 ms becomes ~31 ms, 8 ms gives ~60 fps.
 const DRAG_MS = 8;

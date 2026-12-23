@@ -29,11 +29,11 @@ function updateTray({ ligado, buscas, aoTrocar }) {
   last = key;
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: `Abrir o ${APP_NAME}`, click: () => mainWindow.showMain() },
-      { label: ligado ? 'Pausar o monitor' : 'Continuar o monitor', enabled: buscas > 0, click: () => toggle() },
+      { label: `Open ${APP_NAME}`, click: () => mainWindow.showMain() },
+      { label: ligado ? 'Pause the monitor' : 'Resume the monitor', enabled: buscas > 0, click: () => toggle() },
       { type: 'separator' },
       {
-        label: 'Sair',
+        label: 'Quit',
         click: () => {
           shared.quitting = true;
           app.quit();

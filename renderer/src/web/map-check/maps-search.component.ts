@@ -4,13 +4,14 @@ import { TPipe } from '../i18n/i18n';
 import { IconComponent } from '../ui/icon.component';
 import { SelectComponent } from '../ui/select.component';
 import { MapInfoService } from './map-info.service';
+import { MapsProfileBarComponent } from './maps-profile-bar.component';
 import { MapsSearchResultComponent } from './maps-search-result.component';
 import { MapsState, SearchOpts } from './maps.state';
 
 @Component({
   selector: 'app-maps-search',
   host: { style: 'display: contents' },
-  imports: [TPipe, IconComponent, SelectComponent, MapsSearchResultComponent],
+  imports: [TPipe, IconComponent, SelectComponent, MapsProfileBarComponent, MapsSearchResultComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './maps-search.component.html',
   styleUrls: ['./shared.scss', './maps-search.component.scss'],
@@ -29,6 +30,6 @@ export class MapsSearchComponent {
   protected readonly wantNames = computed(() => this.state.all().filter((m) => m.interest >= this.state.sOpt().minStars).map((m) => m.label));
 
   protected patchOpt(p: Partial<SearchOpts>): void {
-    this.state.sOpt.update((o) => ({ ...o, ...p }));
+    this.state.patchOpt(p);
   }
 }

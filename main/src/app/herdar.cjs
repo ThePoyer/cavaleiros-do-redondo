@@ -13,7 +13,7 @@ function busca(s) {
   const variants = (Array.isArray(s.variants) ? s.variants : []).filter((v) => typeof v === 'string' && v).slice(0, 10).map((v) => v.slice(0, 500));
   const id = texto(s.id, 80);
   if (!id || !variants.length) return null;
-  const out = { id, name: texto(s.name, 80) || 'Busca', category: texto(s.category, 60), variants };
+  const out = { id, name: texto(s.name, 80) || 'Search', category: texto(s.category, 60), variants };
   if (s.fav === true) out.fav = true;
   if (['tablet', 'relic', 'base'].includes(s.kind)) out.kind = s.kind;
   if (isObj(s.sel)) out.sel = s.sel;

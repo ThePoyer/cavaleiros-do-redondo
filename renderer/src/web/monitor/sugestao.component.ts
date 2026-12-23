@@ -5,7 +5,7 @@ export interface Sugestao {
   detalhe?: string;
   /** Explica o mod embaixo do nome, quando o nome sozinho confunde. */
   dica?: string;
-  /** O certo entre parecidos: ganha cor e a etiqueta "use este". */
+  /** O certo entre parecidos: ganha cor e a etiqueta "use this one". */
   usar?: boolean;
   valor: unknown;
 }
@@ -49,13 +49,13 @@ let proximo = 0;
               }
             </span>
             @if (o.usar) {
-              <span class="etiqueta">use este</span>
+              <span class="etiqueta">use this one</span>
             } @else if (o.detalhe) {
               <span class="d">{{ o.detalhe }}</span>
             }
           </li>
         } @empty {
-          <li class="vazia">Nada com esse nome. Tente outra palavra.</li>
+          <li class="vazia">Nothing by that name. Try another word.</li>
         }
       </ul>
     }

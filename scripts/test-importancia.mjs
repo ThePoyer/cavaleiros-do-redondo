@@ -15,8 +15,16 @@ const confere = (nome, ok, veio) => { if (ok) console.log('ok', nome); else { fa
 const minion = lista.find((f) => /Level of all Minion Skills/.test(f.text));
 confere('+3 Minion Skills vem marcado', minion?.enabled === true, minion);
 confere('+3 busca por 3, nunca por 2', minion?.min === 3, minion?.min);
-const marcados = lista.filter((f) => f.enabled).length;
-confere('marca de 1 a 4 mods', marcados >= 1 && marcados <= 4, marcados);
+// Desde 22/12 (pedido dele): vêm marcados todos os prefixos e sufixos, e mais nada.
+const marcados = lista.filter((f) => f.enabled).map((f) => f.text).sort();
+const esperados = ['+3 to Level of all Minion Skills', '+31% to Lightning Resistance', '+78 to maximum Energy Shield', '46% increased maximum Energy Shield'].sort();
+confere('marcados: os 4 prefixos e sufixos do amulet', JSON.stringify(marcados) === JSON.stringify(esperados), marcados);
+const implicito = lista.find((f) => f.tag === 'implicit');
+confere('implícito desmarcado', implicito && !implicito.enabled, implicito);
+confere('totais e pseudo desmarcados', lista.filter((f) => f.tag === 'pseudo' || f.kind === 'prop').every((f) => !f.enabled), lista.filter((f) => f.enabled && f.tag === 'pseudo'));
+const raio = lista.find((f) => /Lightning Resistance/.test(f.text) && f.tag !== 'pseudo');
+confere('a linha que o total somava fica à vista', raio && !raio.hidden, raio);
 const res = lista.find((f) => /total Elemental Resistance/.test(f.text));
 confere('valor grande continua com a folga de 10%', res?.min === 27, res?.min);
+confere('todo filtro tem peso (o "soltar" usa)', lista.every((f) => typeof f.peso === 'number'), lista.find((f) => typeof f.peso !== 'number'));
 process.exit(falhas ? 1 : 0);

@@ -38,16 +38,27 @@ export interface SavedModSel {
   allMods?: boolean;
 }
 
+/** O que a busca de mapa evita (a partir de quantas caveiras) e procura (a partir de quantas estrelas). */
+export interface BuscaMapa {
+  avoid: boolean;
+  avoidSkulls: number;
+  find: boolean;
+  minStars: number;
+  all: boolean;
+}
+
 export interface AppConfig {
   version?: number;
   // As teclas só ficam registradas com o PoE2 na frente.
-  hotkeys: { priceCheck: string; regexMenu: string; templo: string; openApp: string };
+  hotkeys: { priceCheck: string; regexMenu: string; templo: string; ritual: string; moedas: string; openApp: string };
   // scale: 1 = tamanho pensado para 1080p, acompanha a altura da tela.
   overlay: { scale: number };
   // pos é gravada pelo processo principal quando ele solta o quadro.
   monitor: { quadro: boolean; som: boolean; volume: number; pos?: { x: number; y: number } | null };
-  /** Para que o guia do templo trabalha. */
-  templo: { objetivo: 'farm' | 'atziri' };
+  /** Para que o guia do templo trabalha, e se a árvore do templo está toda feita (com o Transcendent Progress a sala vai ao IV). */
+  templo: { objetivo: 'farm' | 'atziri'; arvore: 'incompleta' | 'completa' };
+  /** Preço nas moedas do baú e do inventário, em chaos por unidade: a partir de quanto a etiqueta aparece e ganha contorno. 0 desliga o corte. */
+  moedas: { mostrar: number; contorno: number };
   price: { league: string; exact: boolean; listing: 'securable' | 'available' | 'online' | 'any'; coreCurrency: 'exalted' | 'chaos'; accountName: string; defaultAll: boolean; restoreClipboard: boolean };
   ui: { lang: UiLang; gameNames: GameNamesMode; /** Escolhido à mão: a detecção automática não muda mais. */ gameNamesManual?: boolean; appScale?: number; avisouBandeja?: boolean };
   window: { startMinimized: boolean; openWithWindows: boolean };
@@ -55,7 +66,11 @@ export interface AppConfig {
     ranks: Record<string, number>;
     hidden: Record<string, boolean>;
     profile: string;
-    profiles: Record<string, { ranks: Record<string, number>; hidden: Record<string, boolean> }>;
+    /** Presets guardados. `farm` e `busca`: o perfil de farm e as opções da busca que cada um usa. */
+    profiles: Record<string, { ranks: Record<string, number>; hidden: Record<string, boolean>; farm?: string; busca?: BuscaMapa }>;
+    busca: BuscaMapa;
+    /** A busca pronta de cada preset, para o menu do F6; o ativo vem primeiro. Quem escreve é a janela principal. */
+    prontas: { nome: string; texto: string }[];
     // 1 desejável, 2 prioridade (ausente = sem interesse).
     interest: Record<string, number>;
     // 0 ou ausente = sem mínimo.

@@ -36,13 +36,13 @@ export const SALA: Record<string, { nome: string; carta?: string }> = {
 };
 
 export const MEDALHAO: Record<string, { nome: string; faz: string }> = {
-  juatalotli: { nome: "Juatalotli's", faz: 'Cadeado: segura uma sala no fechamento' },
-  quipolatl: { nome: "Quipolatl's", faz: 'Sobe o tier de uma sala' },
-  uromoti: { nome: "Uromoti's", faz: 'Uma sala a mais para colocar' },
-  estazunti: { nome: "Estazunti's", faz: 'Uma Restricted Room a mais, depois do Architect' },
-  puhuarte: { nome: "Puhuarte's", faz: 'Troca as cartas que sobraram' },
-  hayoxi: { nome: "Hayoxi's", faz: 'Troca uma Restricted Room' },
-  zantipi: { nome: "Zantipi's", faz: 'Mais um modificador de Waystone no templo' },
+  juatalotli: { nome: "Juatalotli's", faz: 'Lock: keeps one room when the temple closes' },
+  quipolatl: { nome: "Quipolatl's", faz: 'Raises the tier of one room' },
+  uromoti: { nome: "Uromoti's", faz: 'One extra room to place' },
+  estazunti: { nome: "Estazunti's", faz: 'One extra Restricted Room, after the Architect' },
+  puhuarte: { nome: "Puhuarte's", faz: 'Swaps the cards you have left' },
+  hayoxi: { nome: "Hayoxi's", faz: 'Swaps a Restricted Room' },
+  zantipi: { nome: "Zantipi's", faz: 'One more Waystone modifier in the temple' },
 };
 
 const ROMANO = ['', 'I', 'II', 'III', 'IV'];
@@ -78,11 +78,11 @@ export function nomeNoTabuleiro(id: string | undefined, tier: number): string {
 }
 
 const GUARDAR: Record<NonNullable<UsoMedalhao['porque']>, string> = {
-  duvida: 'Não reconheci: veja no jogo qual é',
-  nao_compensa: 'Guarde: não melhora o templo agora',
-  so_console: 'Guarde para o console do Architect',
-  sem_sobra: 'Guarde para uma mão ruim',
-  templo_aberto: 'Só no console de fora, antes da próxima run: com o templo aberto o jogo não deixa',
+  duvida: 'Not recognised: check it in game',
+  nao_compensa: 'Keep it: does not help the temple right now',
+  so_console: 'Keep it for the Architect console',
+  sem_sobra: 'Keep it for a bad hand',
+  templo_aberto: 'Only at the outside console, before your next run: the game does not allow it while the temple is open',
 };
 
 /** O que fazer com um medalhão, em uma linha. `tipo`: o nome curto dele no leitor ("quipolatl"). */
@@ -90,58 +90,58 @@ export function usoDoMedalhao(u: UsoMedalhao, tipo: string): string {
   if (u.porque) return GUARDAR[u.porque];
   switch (tipo) {
     case 'quipolatl':
-      return `${nomeNoTabuleiro(u.sala, (u.tier ?? 2) - 1)} sobe para ${ROMANO[u.tier ?? 2]}` + (u.iv ? ' (o IV pede o notable Transcendent Progress)' : '');
+      return `${nomeNoTabuleiro(u.sala, (u.tier ?? 2) - 1)} goes up to ${ROMANO[u.tier ?? 2]}`;
     case 'juatalotli':
-      return `${nomeNoTabuleiro(u.sala, u.tier ?? 1)} não cai no próximo fechamento`;
+      return `${nomeNoTabuleiro(u.sala, u.tier ?? 1)} is safe the next time the temple closes`;
     case 'puhuarte':
-      return `Por último: troca ${u.troca === 1 ? 'a carta que sobrou' : `as ${u.troca} cartas que sobraram`}. Depois aperte a tecla de novo.`;
+      return `Last: swaps ${u.troca === 1 ? 'the card you have left' : `the ${u.troca} cards you have left`}. Then press the key again.`;
     case 'estazunti':
-      return 'Antes de escolher: uma Restricted Room a mais neste console';
+      return 'Before you pick: one extra Restricted Room at this console';
     case 'hayoxi':
-      return 'Se quiser: troca uma carta sem uso (Extraction, Terraforming) por outra';
+      return 'Optional: swaps a card you do not need (Extraction, Terraforming) for another';
     case 'zantipi':
-      return 'Se quiser, antes de abrir: +1 modificador de Waystone por 10 templos. Mais perigo, mais loot.';
+      return 'Optional, before opening: +1 Waystone modifier for 10 temples. More danger, more loot.';
     default:
       return MEDALHAO[tipo]?.faz ?? '';
   }
 }
-/** Uma fonte diz que a Alchemy Lab para no II: até conferir no jogo, o III dela sai como "deve". */
+/** Uma fonte diz que a Alchemy Lab para no II: até conferir no jogo, o III dela sai como "should". */
 const A_CONFERIR = (sala: string, tier: number): boolean => sala === 'alchemy_lab' && tier >= 3;
 
 const PAPEL: Record<NonNullable<JogadaTemplo['papel']>, string> = {
-  linha: 'Caminho desta run',
-  proxima: 'Já adianta a próxima run',
-  isca: 'Isca: cai no lugar da linha',
-  chave: 'A chave, na casa verde com o caminho mais curto',
-  perto: 'Cofre perto da linha: saqueia na run da Atziri',
-  canto: 'No canto: a próxima chave cai perto da linha',
+  linha: 'Path for this run',
+  proxima: 'Gets a head start on the next run',
+  isca: 'Decoy: falls instead of the line',
+  chave: 'The key, on the green tile with the shortest path',
+  perto: 'Vault near the line: loot it on the Atziri run',
+  canto: 'In the corner: the next key lands near the line',
 };
 
 /** No console do Architect, o que cada carta é, antes de ele escolher uma. */
 export const CONSELHO: Record<'chave' | 'perto' | 'canto', string> = {
-  chave: 'Primeiro: a chave da Atziri',
-  perto: 'Cofre: vai perto da linha',
-  canto: 'Sem uso na corrida: vai no canto',
+  chave: 'First: the Atziri key',
+  perto: 'Vault: goes near the line',
+  canto: 'No use for this route: goes in the corner',
 };
 
 /** O objetivo Atziri em duas frases: onde ir nesta run e o que não esquecer. */
 export function destaRun(r: NonNullable<GuiaTemplo['run']>, marcou = false): { vai: string; lembre: string } {
-  const falta = (ate: string): string => (r.falta ? `${r.falta === 1 ? 'Falta 1 carta' : `Faltam ${r.falta} cartas`} para a linha chegar ${ate}.` : `A linha já chega ${ate}.`);
-  const porta = r.limpar > 1 ? ` Limpe umas ${r.limpar} salas para a porta abrir.` : '';
+  const falta = (ate: string): string => (r.falta ? `${r.falta === 1 ? '1 more card' : `${r.falta} more cards`} for the line to reach ${ate}.` : `The line already reaches ${ate}.`);
+  const porta = r.limpar > 1 ? ` Clear about ${r.limpar} rooms for the door to open.` : '';
   if (r.etapa === 'chave' || r.etapa === 'console') {
-    if (marcou) return { vai: 'Ponha a carta na casa 1.', lembre: 'Depois clique na próxima carta e aperte a tecla de novo.' };
+    if (marcou) return { vai: 'Place the card on tile 1.', lembre: 'Then click the next card and press the key again.' };
     return r.etapa === 'chave'
-      ? { vai: 'Comece pela chave: clique na Royal Access Chamber e aperte a tecla.', lembre: 'As casas verdes só aparecem com a carta selecionada. Aí eu marco a melhor.' }
-      : { vai: 'A chave já está no templo. Clique num cofre e aperte a tecla.', lembre: 'As casas verdes só aparecem com a carta selecionada. Aí eu marco a melhor.' };
+      ? { vai: 'Start with the key: click Royal Access Chamber and press the hotkey.', lembre: 'Green tiles only show with the card selected. Then the best one gets marked.' }
+      : { vai: 'The key is already in the temple. Click a vault and press the hotkey.', lembre: 'Green tiles only show with the card selected. Then the best one gets marked.' };
   }
   if (r.etapa === 'architect')
     return {
-      vai: falta('no Architect') + (r.falta ? '' : ' Mate e ponha a chave pelo console dele.'),
-      lembre: 'Ele só libera a chave com o templo no nível 75 ou mais.' + porta,
+      vai: falta('the Architect') + (r.falta ? '' : ' Kill it and place the key at its console.'),
+      lembre: 'It only gives the key with the temple at level 75 or higher.' + porta,
     };
   return {
-    vai: falta('na chave e na Atziri') + (r.falta ? ' Não rode para matar chefe ainda.' : ''),
-    lembre: 'Passe na chave primeiro, não mate o Architect e pegue o Atziri\'s Medallion.' + porta,
+    vai: falta('the key and Atziri') + (r.falta ? ' Do not run for bosses yet.' : ''),
+    lembre: 'Go through the key first, do not kill the Architect, and grab Atziri\'s Medallion.' + porta,
   };
 }
 
@@ -149,23 +149,23 @@ export function destaRun(r: NonNullable<GuiaTemplo['run']>, marcou = false): { v
 export function porque(j: JogadaTemplo): string {
   if (j.papel) return PAPEL[j.papel];
   const partes = j.sobe.map((s) => {
-    if (s.virou) return `Garrison vira ${nomeDaSala(s.sala)}`;
-    return `${nomeDaSala(s.sala)} ${A_CONFERIR(s.sala, s.tier) ? 'deve subir' : 'sobe'} para ${ROMANO[s.tier]}`;
+    if (s.virou) return `Garrison becomes ${nomeDaSala(s.sala)}`;
+    return `${nomeDaSala(s.sala)} ${A_CONFERIR(s.sala, s.tier) ? 'should go up' : 'goes up'} to ${ROMANO[s.tier]}`;
   });
-  if (j.sala === 'path') return partes.length ? `Leva a energia: ${partes.join(', ')}` : 'Abre casa boa perto do corredor';
-  if (j.entra > 1) partes.unshift(`Já entra no ${ROMANO[j.entra]}`);
-  else if (j.tier > 1) partes.unshift(`Chega ao ${ROMANO[j.tier]} com as outras cartas`);
+  if (j.sala === 'path') return partes.length ? `Carries power: ${partes.join(', ')}` : 'Opens a good tile near the corridor';
+  if (j.entra > 1) partes.unshift(`Starts at ${ROMANO[j.entra]}`);
+  else if (j.tier > 1) partes.unshift(`Reaches ${ROMANO[j.tier]} with the other cards`);
   if (partes.length) return partes.join('. ');
-  if (j.sala === 'treasure_vault') return 'Um baú a mais nesta run';
-  if (j.sala === 'generator') return 'Leva energia aos Paths em volta';
-  return j.ligacoes > 1 ? 'Segura as salas vizinhas no fechamento' : 'Isca: pode cair no lugar de uma sala boa';
+  if (j.sala === 'treasure_vault') return 'One more chest this run';
+  if (j.sala === 'generator') return 'Powers the Paths around it';
+  return j.ligacoes > 1 ? 'Protects its neighbours when the temple closes' : 'Decoy: may fall instead of a good room';
 }
 
 export const FORA: Record<GuiaTemplo['fora'][number]['motivo'], string> = {
-  duvida: 'Não reconheci esta carta',
-  outra_regra: 'O guia ainda não cobre esta carta',
-  path: 'Não abre casa melhor agora',
-  nao_compensa: 'Não melhora o templo agora',
+  duvida: 'Card not recognised',
+  outra_regra: 'The guide does not cover this card yet',
+  path: 'Does not open a better tile right now',
+  nao_compensa: 'Does not help the temple right now',
 };
 
 export const nomeDaSala = (id: string | undefined): string => (id ? (SALA[id]?.nome ?? id) : '');

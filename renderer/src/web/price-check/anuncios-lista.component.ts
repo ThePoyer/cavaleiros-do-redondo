@@ -21,16 +21,16 @@ export class AnunciosListaComponent {
   private game = inject(GameTextService);
 
   protected readonly venda = [
-    { value: 'available', label: 'Todos que dá para comprar' },
-    { value: 'securable', label: 'Só Instant Buyout' },
-    { value: 'any', label: 'Todos, até quem saiu' },
+    { value: 'available', label: 'Everything you can buy now' },
+    { value: 'securable', label: 'Instant Buyout only' },
+    { value: 'any', label: 'Everyone, even offline' },
   ];
   protected readonly datas = [
-    { value: '', label: 'Qualquer data' },
-    { value: '1day', label: 'Último dia' },
-    { value: '3days', label: 'Últimos 3 dias' },
-    { value: '1week', label: 'Última semana' },
-    { value: '1month', label: 'Último mês' },
+    { value: '', label: 'Any date' },
+    { value: '1day', label: 'Last day' },
+    { value: '3days', label: 'Last 3 days' },
+    { value: '1week', label: 'Last week' },
+    { value: '1month', label: 'Last month' },
   ];
 
   protected readonly linhas = this.svc.listings;

@@ -244,11 +244,14 @@ function lerGrade(t) {
           return chao(t.media((x + vx) / 2, (y + vy) / 2, 3));
         })
         .map(([k]) => k);
-      // A ponta que o corredor tem para aquele lado, mesmo sem nada do outro lado: só o Path desenha.
+      // A ponta que o corredor tem para aquele lado, mesmo sem nada do outro lado. Chão não separa: a 1/3 do caminho todo lado tem chão, e
+      // virado para casa vazia o chão para antes da borda, aberto ou não. O lado fechado tem a parede dourada atravessando o caminho (22/12, no
+      // print dele: o Path (1,5), fechado para baixo, mostra o dourado a 0,375 e 0,4; os abertos não têm dourado até a borda da sala vizinha).
       const saidas = Object.entries(LADOS)
         .filter(([, [dc, dl]]) => {
           const [vx, vy] = centroDaCasa(meio, c + dc, l + dl);
-          return chao(t.media(x + (vx - x) * 0.33, y + (vy - y) * 0.33, 1));
+          for (let f = 0.25; f <= 0.451; f += 0.025) if (dourado(t.media(x + (vx - x) * f, y + (vy - y) * f, 1))) return false;
+          return true;
         })
         .map(([k]) => k);
       const casa = { c, l, tipo: 'vazia', portas };

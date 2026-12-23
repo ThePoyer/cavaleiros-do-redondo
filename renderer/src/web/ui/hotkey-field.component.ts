@@ -22,11 +22,11 @@ const keyOfCode = (code: string): string =>
     [class.empty]="!value() && !waiting()"
     [class.waiting]="waiting()"
     readonly
-    [value]="waiting() ? (refused() ? 'Use letra, número ou F1 a F12' : 'Aperte a tecla…') : value() || 'Sem tecla'"
+    [value]="waiting() ? (refused() ? 'Use a letter, number or F1 to F12' : 'Press the key…') : value() || 'No key'"
     (focus)="setWaiting(true)"
     (blur)="setWaiting(false, $event)"
     (keydown)="capture($event)"
-    title="Clique e aperte a tecla nova. Esc ou Backspace deixa sem tecla."
+    title="Click and press the new key. Esc or Backspace leaves it empty."
     [attr.aria-label]="label() || null"
   />`,
   styles: `

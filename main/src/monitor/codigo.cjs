@@ -26,26 +26,26 @@ function abrir(pacote) {
   try {
     json = zlib.gunzipSync(Buffer.from(pacote, 'base64url'), { maxOutputLength: MAX_JSON }).toString('utf8');
   } catch {
-    throw new CodigoInvalido('O código chegou cortado ou alterado. Copie de novo, inteiro.');
+    throw new CodigoInvalido('The code arrived cut or changed. Copy the whole thing again.');
   }
   try {
     return JSON.parse(json);
   } catch {
-    throw new CodigoInvalido('O conteúdo do código não abriu. Peça um código novo a quem mandou.');
+    throw new CodigoInvalido('The code could not be opened. Ask for a new one.');
   }
 }
 
 // Só o que a busca do site entende. Número, texto curto, verdadeiro/falso, lista e objeto comum, até 8 níveis.
 function copiaLimpa(v, nivel = 0) {
-  if (nivel > 8) throw new CodigoInvalido('Uma das buscas do código tem um formato que eu não conheço.');
+  if (nivel > 8) throw new CodigoInvalido('One of the searches in the code has an unknown format.');
   if (v === null || typeof v === 'boolean') return v;
   if (typeof v === 'number') {
-    if (!Number.isFinite(v)) throw new CodigoInvalido('Uma das buscas do código tem um número inválido.');
+    if (!Number.isFinite(v)) throw new CodigoInvalido('One of the searches in the code has an invalid number.');
     return v;
   }
   if (typeof v === 'string') return v.slice(0, 200);
   if (Array.isArray(v)) return v.slice(0, 120).map((x) => copiaLimpa(x, nivel + 1));
-  if (!objeto(v)) throw new CodigoInvalido('Uma das buscas do código tem um formato que eu não conheço.');
+  if (!objeto(v)) throw new CodigoInvalido('One of the searches in the code has an unknown format.');
   const out = {};
   for (const [k, x] of Object.entries(v)) {
     if (!/^[A-Za-z0-9_.]{1,60}$/.test(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
@@ -60,7 +60,7 @@ function copiaLimpa(v, nivel = 0) {
  */
 function consultaDoMonitor(bruta) {
   const corpo = objeto(bruta?.query) ? bruta.query : bruta;
-  if (!objeto(corpo)) throw new CodigoInvalido('Uma das buscas do código veio vazia.');
+  if (!objeto(corpo)) throw new CodigoInvalido('One of the searches in the code is empty.');
   const q = copiaLimpa(corpo);
   q.status = { option: 'securable' };
   if (!Array.isArray(q.stats)) q.stats = [];
@@ -73,9 +73,9 @@ function consultaDoMonitor(bruta) {
     if (!Object.keys(venda).length) delete q.filters.trade_filters;
   }
   const temAlgo = q.name || q.type || q.term || q.stats.some((g) => Array.isArray(g?.filters) && g.filters.some((f) => f && f.disabled !== true)) || Object.keys(q.filters).length;
-  if (!temAlgo) throw new CodigoInvalido('Uma das buscas do código não filtra nada.');
+  if (!temAlgo) throw new CodigoInvalido('One of the searches in the code does not filter anything.');
   const consulta = { query: q, sort: { price: 'asc' } };
-  if (JSON.stringify(consulta).length > MAX_CONSULTA) throw new CodigoInvalido('Uma das buscas do código é grande demais.');
+  if (JSON.stringify(consulta).length > MAX_CONSULTA) throw new CodigoInvalido('One of the searches in the code is too big.');
   return consulta;
 }
 
@@ -87,17 +87,17 @@ function teto(v) {
 }
 
 function lerPacote(dados) {
-  if (!objeto(dados) || !Array.isArray(dados.buscas)) throw new CodigoInvalido('Esse código não tem nenhuma busca.');
-  if (Number(dados.v) > 1) throw new CodigoInvalido('Esse código é de uma versão mais nova do app.');
-  if (!dados.buscas.length) throw new CodigoInvalido('Esse código não tem nenhuma busca.');
-  if (dados.buscas.length > MAX_BUSCAS) throw new CodigoInvalido(`Esse código tem ${dados.buscas.length} buscas; o limite é ${MAX_BUSCAS}.`);
+  if (!objeto(dados) || !Array.isArray(dados.buscas)) throw new CodigoInvalido('This code has no searches.');
+  if (Number(dados.v) > 1) throw new CodigoInvalido('This code comes from a newer version of the app.');
+  if (!dados.buscas.length) throw new CodigoInvalido('This code has no searches.');
+  if (dados.buscas.length > MAX_BUSCAS) throw new CodigoInvalido(`This code has ${dados.buscas.length} searches; the limit is ${MAX_BUSCAS}.`);
   const liga = texto(dados.liga, 80);
-  if (liga && !LIGA_RE.test(liga)) throw new CodigoInvalido('O nome da liga no código é inválido.');
+  if (liga && !LIGA_RE.test(liga)) throw new CodigoInvalido('The league name in the code is not valid.');
   const ids = new Set();
   const buscas = dados.buscas.map((b, i) => {
-    const nome = texto(b?.nome, 80) || `Busca ${i + 1}`;
+    const nome = texto(b?.nome, 80) || `Search ${i + 1}`;
     const limite = teto(b?.teto);
-    if (!limite) throw new CodigoInvalido(`A busca "${nome}" veio sem preço máximo.`);
+    if (!limite) throw new CodigoInvalido(`The search "${nome}" came without a maximum price.`);
     let id = texto(b?.id, 60).replace(/[^A-Za-z0-9_-]/g, '-') || `busca-${i + 1}`;
     while (ids.has(id)) id += '-2';
     ids.add(id);
@@ -115,7 +115,7 @@ function tetoDoLink(corpo) {
 
 function lerLink(m) {
   const liga = texto(decodeURIComponent(m[1]), 80);
-  if (!LIGA_RE.test(liga)) throw new CodigoInvalido('O nome da liga no link é inválido.');
+  if (!LIGA_RE.test(liga)) throw new CodigoInvalido('The league name in the link is not valid.');
   let bruta = null;
   if (m[2]?.startsWith('H4sI')) bruta = abrir(m[2]);
   else {
@@ -128,10 +128,10 @@ function lerLink(m) {
       }
     }
   }
-  if (!bruta) throw new CodigoInvalido('Esse link não traz a busca dentro dele. Abra a busca no site e copie o endereço de novo.');
+  if (!bruta) throw new CodigoInvalido('This link does not carry the search inside it. Open the search on the site and copy the address again.');
   const corpo = objeto(bruta.query) ? bruta.query : bruta;
   const consulta = consultaDoMonitor(bruta);
-  const nome = texto([typeof corpo.name === 'string' ? corpo.name : '', typeof corpo.type === 'string' ? corpo.type : ''].filter(Boolean).join(' '), 80) || 'Busca do site';
+  const nome = texto([typeof corpo.name === 'string' ? corpo.name : '', typeof corpo.type === 'string' ? corpo.type : ''].filter(Boolean).join(' '), 80) || 'Site search';
   return { tipo: 'link', nome: '', feitoEm: '', liga, buscas: [{ id: `link-${resumoCurto(JSON.stringify(consulta) + liga)}`, nome, slot: '', porque: '', liga, teto: tetoDoLink(corpo), alta: false, ativa: true, consulta }] };
 }
 
@@ -145,7 +145,7 @@ function resumoCurto(s) {
  */
 function ler(colado) {
   const bruto = String(colado ?? '').slice(0, MAX_TEXTO);
-  if (!bruto.trim()) throw new CodigoInvalido('Cole o código de importação.');
+  if (!bruto.trim()) throw new CodigoInvalido('Paste the import code.');
   let m = CODIGO_RE.exec(bruto);
   if (m) {
     try {
@@ -159,7 +159,7 @@ function ler(colado) {
   }
   m = LINK_RE.exec(bruto);
   if (m) return lerLink(m);
-  throw new CodigoInvalido('Isso não é um código de importação nem um link de busca do site de trade.');
+  throw new CodigoInvalido('This is not an import code or a trade site search link.');
 }
 
 /**
@@ -167,11 +167,11 @@ function ler(colado) {
  * seguir a liga atual do app, e o id sai da consulta: a mesma busca duas vezes não vira duas cadeiras na mesa.
  */
 function buscaManual(entrada) {
-  if (!objeto(entrada)) throw new CodigoInvalido('Escolha o item ou um atributo.');
+  if (!objeto(entrada)) throw new CodigoInvalido('Pick the item or a stat.');
   const limite = teto(entrada.teto);
-  if (!limite) throw new CodigoInvalido('Diga até quanto você paga.');
+  if (!limite) throw new CodigoInvalido('Set the most you would pay.');
   const consulta = consultaDoMonitor(entrada.consulta);
-  return { id: `item-${resumoCurto(JSON.stringify(consulta))}`, nome: texto(entrada.nome, 80) || 'Busca', slot: texto(entrada.slot, 30), porque: '', liga: '', teto: limite, alta: false, ativa: true, consulta };
+  return { id: `item-${resumoCurto(JSON.stringify(consulta))}`, nome: texto(entrada.nome, 80) || 'Search', slot: texto(entrada.slot, 30), porque: '', liga: '', teto: limite, alta: false, ativa: true, consulta };
 }
 
 /** Para os testes e para exportar a lista que está no app. */

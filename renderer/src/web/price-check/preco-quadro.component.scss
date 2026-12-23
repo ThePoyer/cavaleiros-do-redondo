@@ -22,6 +22,7 @@ h2 {
   font-feature-settings: 'lnum';
   color: var(--marfim);
   strong {
+    animation: chega 320ms var(--saida);
     font-size: 48px;
     font-weight: 600;
     line-height: 1;
@@ -37,6 +38,12 @@ h2 {
     font-family: var(--fonte-corpo);
     font-size: 13.5px;
     color: var(--malha);
+  }
+}
+@keyframes chega {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 .espera {

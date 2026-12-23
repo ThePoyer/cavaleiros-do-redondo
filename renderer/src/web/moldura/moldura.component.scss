@@ -18,7 +18,7 @@ header {
 .nome {
   margin-left: 10px;
   font-family: var(--fonte-titulo);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -33,17 +33,28 @@ nav {
     align-items: center;
     gap: 6px;
     padding: 0 14px;
-    border-bottom: 2px solid transparent;
     color: var(--malha);
     font-weight: 500;
     text-decoration: none;
-    transition: color 150ms ease;
+    position: relative;
+    transition: color 220ms ease;
     &:hover {
       color: var(--marfim);
     }
     &.on {
       color: var(--marfim);
-      border-bottom-color: var(--celeste);
+    }
+    .linha {
+      display: none;
+    }
+    // Um traço só para as abas: na troca ele desliza de uma para a outra.
+    &.on .linha {
+      display: block;
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--celeste);
+      view-transition-name: aba;
     }
     &:focus-visible {
       outline-offset: -3px;
@@ -95,6 +106,7 @@ nav {
 }
 
 main {
+  view-transition-name: pagina;
   flex: 1;
   min-height: 0;
 }

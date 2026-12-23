@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { TPipe } from '../i18n/i18n';
 import { IconComponent } from './icon.component';
+import { passagem } from './suavizar';
 
 export interface SideNavItem {
   id: string;
@@ -38,6 +39,11 @@ export class SideNavComponent {
   readonly active = input<string>('');
   readonly oneLine = input(false);
   readonly select = output<string>();
+  private readonly passar = passagem();
+
+  protected trocar(id: string): void {
+    if (id !== this.active()) this.passar(() => this.select.emit(id));
+  }
 
   protected startsSection(index: number): boolean {
     const list = this.items();

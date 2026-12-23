@@ -1,24 +1,24 @@
 <section class="quadro" [class.velho]="state.dirty() && rec()" aria-live="polite">
   @if (svc.error(); as erro) {
-    <h2>{{ svc.errorCode() === 'penalty' ? 'O site pediu uma pausa' : 'Não consegui ver o mercado' }}</h2>
+    <h2>{{ svc.errorCode() === 'penalty' ? 'The site asked for a break' : 'Could not reach the market' }}</h2>
     <p class="texto">{{ erro }}</p>
     <div class="acoes">
       @if (svc.errorCode() === 'blocked') {
-        <button class="btn primary small" (click)="state.openCheck()">Abrir a verificação</button>
+        <button class="btn primary small" (click)="state.openCheck()">Open the check</button>
       }
       @if (svc.errorCode() !== 'penalty') {
-        <button class="btn small" (click)="state.search(true)">Tentar de novo</button>
+        <button class="btn small" (click)="state.search(true)">Try again</button>
       }
       @if (svc.tradeUrl()) {
-        <button class="btn small" (click)="state.openTrade()">Ver no site</button>
+        <button class="btn small" (click)="state.openTrade()">View on site</button>
       }
     </div>
   } @else if (carregando()) {
-    <h2>Anuncie por</h2>
-    <p class="preco espera" role="status">Olhando o mercado…</p>
+    <h2>List it for</h2>
+    <p class="preco espera" role="status">Checking the market…</p>
     <p class="texto">&nbsp;</p>
   } @else if (rec(); as r) {
-    <h2>{{ r.quaseNada ? 'Quase sem valor' : 'Anuncie por' }}</h2>
+    <h2>{{ r.quaseNada ? 'Barely worth selling' : 'List it for' }}</h2>
     <p class="preco">
       <strong>{{ svc.num(r.recomendado.n) }}</strong>
       @if (imagem(r.recomendado); as src) {
@@ -32,11 +32,11 @@
 
     <dl class="outros">
       <div>
-        <dt>Para vender logo</dt>
+        <dt>To sell fast</dt>
         <dd>{{ svc.num(r.rapida.n) }} {{ nome[r.rapida.moeda] }}</dd>
       </div>
       <div>
-        <dt>Com paciência</dt>
+        <dt>If you can wait</dt>
         <dd>{{ svc.num(r.paciencia.n) }} {{ nome[r.paciencia.moeda] }}</dd>
       </div>
     </dl>
@@ -46,15 +46,15 @@
       <p class="texto duvida">{{ a }}</p>
     }
     @if (r.confianca === 'baixa' && modSolto()) {
-      <button class="btn small" (click)="soltar()" [disabled]="svc.busy()">Comparar sem “{{ modSolto() }}”</button>
+      <button class="btn small" (click)="soltar()" [disabled]="svc.busy()">Compare without “{{ modSolto() }}”</button>
     }
   } @else if (ninguem()) {
-    <h2>Ninguém vende um igual agora</h2>
+    <h2>Nobody is selling one like this</h2>
     @if (modSolto()) {
-      <p class="texto">Solte um mod para comparar com itens parecidos. O que menos pesa no preço é este:</p>
-      <button class="btn primary small" (click)="soltar()">Comparar sem “{{ modSolto() }}”</button>
+      <p class="texto">Drop a mod to compare with similar items. This one matters least for the price:</p>
+      <button class="btn primary small" (click)="soltar()">Compare without “{{ modSolto() }}”</button>
     } @else {
-      <p class="texto">Desmarque um mod na lista ou baixe o mínimo dele para achar itens parecidos.</p>
+      <p class="texto">Uncheck a mod in the list or lower its minimum to find similar items.</p>
     }
   }
 </section>

@@ -6,6 +6,9 @@ export interface QuickRegexItem {
   id: string;
   name: string;
   variants: string[];
+  /** Preset de mapa: vai na parte de baixo do menu. `ativo`: o selecionado na aba Regex. */
+  mapa?: boolean;
+  ativo?: boolean;
 }
 
 export interface QuickRegexPayload {
@@ -135,6 +138,8 @@ export interface LeituraTemplo {
   /** Só com o templo aberto e carta na mão. */
   guia?: GuiaTemplo;
   objetivo?: 'farm' | 'atziri';
+  /** Ajustes > Templo: com a árvore completa a sala vai ao IV. */
+  arvore?: 'incompleta' | 'completa';
 }
 
 export interface JogadaTemplo {
@@ -166,8 +171,6 @@ export interface UsoMedalhao {
   l?: number;
   sala?: string;
   tier?: number;
-  /** O Quipolatl's levaria ao IV: só com o notable Transcendent Progress. */
-  iv?: boolean;
   /** Puhuarte's: quantas cartas ele troca. */
   troca?: number;
   /** Por que guardar. */
@@ -203,6 +206,19 @@ export interface GuiaTemplo {
   };
 }
 
+/** O preço em cima das moedas do ritual, do baú e do inventário. Medidas em frações da altura do jogo, a partir do canto de cima à esquerda. */
+export interface LeituraPrecos {
+  /** `ok`, ou por que não há preço na tela. */
+  estado: 'ok' | 'sem-ritual' | 'sem-bau' | 'sem-foto' | 'mouse' | 'nada' | 'sem-preco';
+  blocos: {
+    qual: 'ritual' | 'bau' | 'inventario';
+    titulo: string;
+    sub: string[];
+    /** `pega`: leva contorno. No ritual, o item da dica; nas moedas, o que passa do valor escolhido em Ajustes. `duvida`: duas figuras parecidas demais. */
+    casas: { x: number; y: number; w: number; h: number; preco: string; duvida: boolean; pega: boolean }[];
+  }[];
+}
+
 export interface ExiladoBridge {
   isElectron: boolean;
   config: { get(): Promise<AppConfig | null>; set(c: AppConfig): Promise<boolean>; onChanged(cb: (c: AppConfig) => void): Unsub };
@@ -214,4 +230,5 @@ export interface ExiladoBridge {
   price: ExiladoPriceApi;
   monitor: MonitorApi;
   templo: { onLeitura(cb: (l: LeituraTemplo) => void): Unsub; altura(h: number): void };
+  precos: { onLeitura(cb: (l: LeituraPrecos) => void): Unsub };
 }

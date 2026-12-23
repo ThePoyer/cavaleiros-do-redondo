@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TPipe } from '../i18n/i18n';
+import { passagem } from './suavizar';
 
 export interface PageHeadTab {
   id: string;
@@ -21,4 +22,9 @@ export class PageHeadComponent {
   readonly tabs = input<readonly PageHeadTab[]>([]);
   readonly active = input<string>('');
   readonly select = output<string>();
+  private readonly passar = passagem();
+
+  protected trocar(id: string): void {
+    if (id !== this.active()) this.passar(() => this.select.emit(id));
+  }
 }

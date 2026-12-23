@@ -54,6 +54,11 @@ export interface StatFilter {
   peso?: number;
 }
 
+/** Prefixo ou sufixo que o item rolou (explicit, fractured, crafted ou desecrated). Implícito, runa, corrupção e total não são. */
+export function ehModDoItem(s: Pick<StatFilter, 'kind' | 'tag' | 'origin'>): boolean {
+  return s.kind === 'stat' && (s.tag === 'explicit' || s.tag === 'fractured' || s.tag === 'crafted' || s.tag === 'desecrated') && s.origin !== 'corrupted';
+}
+
 export interface NumFilter {
   enabled: boolean;
   min: number | null;

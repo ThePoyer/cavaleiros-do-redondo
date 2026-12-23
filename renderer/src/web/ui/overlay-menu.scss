@@ -76,6 +76,18 @@
   }
 }
 
+.num.sem {
+  border-color: transparent;
+}
+
+.parte {
+  margin: 8px 8px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--rebite);
+  color: var(--malha);
+  font-size: 13px;
+}
+
 .ic {
   flex: none;
   color: var(--malha);

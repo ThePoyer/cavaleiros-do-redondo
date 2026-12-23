@@ -116,7 +116,7 @@ class Motor {
   montar(b, antes = {}) {
     return {
       id: String(b.id),
-      nome: String(b.nome || 'Busca'),
+      nome: String(b.nome || 'Search'),
       slot: String(b.slot || ''),
       porque: String(b.porque || ''),
       liga: String(b.liga || ''),
@@ -355,9 +355,9 @@ class Motor {
     }
     // Consulta recusada pelo site (400): o defeito é desta busca, e as outras seguem.
     if (status === 400) {
-      const msg = String(err?.message || 'O site recusou esta busca.');
+      const msg = String(err?.message || 'The site refused this search.');
       // "Query is too complex": o limite de filtros de quem não tem login (medido em 16/12/2026).
-      const problema = /too complex/i.test(msg) ? 'busca grande demais para o site sem login. Clique no lápis e tire um atributo.' : msg;
+      const problema = /too complex/i.test(msg) ? 'too big for the site without a login. Click the pencil and remove a stat.' : msg;
       this.trocar(b.id, { problema: problema.slice(0, 200), ultima: t });
       return;
     }
@@ -424,11 +424,11 @@ class Motor {
     // A liga da busca (a do código de importação) só enquanto o site tiver essa liga; encerrada, segue a atual, como o preço faz.
     const vivas = this.vivas();
     const liga = b.liga && (!vivas || vivas.has(b.liga)) ? b.liga : this.liga();
-    if (!liga) throw Object.assign(new Error('liga ainda não carregada'), { retry: 5 });
+    if (!liga) throw Object.assign(new Error('league not loaded yet'), { retry: 5 });
     // A liga da busca, nunca a global: logo depois de abrir, a global ainda está vazia e o poe.ninja responde 400.
     const cambio = await this.cambio(liga);
     const teto = this.emDiv({ amount: b.teto.valor, currency: b.teto.moeda }, cambio);
-    if (teto === null) throw new Error('câmbio indisponível');
+    if (teto === null) throw new Error('exchange rates unavailable');
     const r = await this.buscar(liga, this.comTeto(b.consulta, teto, cambio));
     const ids = Array.isArray(r?.result) ? r.result : [];
     const t = this.agora();

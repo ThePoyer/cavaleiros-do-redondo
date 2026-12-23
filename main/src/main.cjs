@@ -1,7 +1,7 @@
 'use strict';
 // What this app may do to the game: send ONE Ctrl+C (price key) or ONE Ctrl+F and Ctrl+V (regex picked), always from one
 // player key with PoE2 in front. No memory read, no injection, no login, nothing bought or clicked.
-// The temple key reads the screen ONCE per press (templo/templo-janela.cjs), and the picture never leaves the memory.
+// The temple and screen price keys read the screen ONCE per press (windowing/foto-do-jogo.cjs), and the picture never leaves the memory.
 const { app, protocol, globalShortcut } = require('electron');
 // First: every IPC channel registered after this only answers the app's own pages.
 require('./app/ipc-guard.cjs').install();
@@ -16,6 +16,7 @@ const tradeCheck = require('./trade/trade-check-window.cjs');
 const { RENDERER_DIR } = require('./app/constants.cjs');
 const appIpc = require('./app/ipc.cjs');
 const { lerDoGuia } = require('./app/herdar.cjs');
+const { trazerDados } = require('./app/mudanca.cjs');
 const gameFocus = require('./shortcuts/game-focus.cjs');
 const hotkeys = require('./shortcuts/hotkeys.cjs');
 const tradeIpc = require('./trade/trade-ipc.cjs');
@@ -44,7 +45,7 @@ let focusTimer = null;
 
 // One process fewer (~55 MB).
 app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2');
-app.setAppUserModelId('br.cavaleirosdoredondo.app');
+app.setAppUserModelId('io.github.thepoyer.poe2roundradar');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'cdr', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
@@ -99,6 +100,8 @@ process.on('unhandledRejection', (err) => dlog('promessa rejeitada sem tratament
 
 app.whenReady().then(() => {
   const dataDir = app.getPath('userData');
+  // Em teste (CDR_DADOS) a pasta é outra de propósito: nada vem da de verdade.
+  const trazidos = process.env.CDR_DADOS ? 0 : trazerDados(app.getPath('appData'), dataDir);
   shared.configStore = new JsonStore(dataDir, 'config', storeProblem.report);
   shared.monitorStore = new JsonStore(dataDir, 'monitor', storeProblem.report);
   shared.config = shared.configStore.read();
@@ -111,6 +114,10 @@ app.whenReady().then(() => {
     }
   }
   storeProblem.ready();
+  if (trazidos) {
+    dlog('nome novo: dados trazidos da pasta antiga', { arquivos: trazidos });
+    if (shared.config.window?.openWithWindows) appIpc.applyOpenWithWindows();
+  }
   dlog('inicio', { version: app.getVersion(), focus: foregroundInfo().available });
 
   registerIpc();

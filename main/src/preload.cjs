@@ -7,7 +7,7 @@ const on = (channel) => (cb) => {
   return () => ipcRenderer.removeListener(channel, fn);
 };
 
-contextBridge.exposeInMainWorld('cavaleiros', {
+contextBridge.exposeInMainWorld('roundRadar', {
   isElectron: true,
   config: {
     get: () => ipcRenderer.invoke('config:get'),
@@ -80,4 +80,5 @@ contextBridge.exposeInMainWorld('cavaleiros', {
     abrirApp: () => ipcRenderer.send('monitor:abrir-app'),
   },
   templo: { onLeitura: on('templo:leitura'), altura: (h) => ipcRenderer.send('templo:altura', h) },
+  precos: { onLeitura: on('precos:leitura') },
 });

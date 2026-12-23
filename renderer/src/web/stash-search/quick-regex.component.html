@@ -1,6 +1,6 @@
 <div class="menu">
   <div class="head">
-    <span class="t">{{ sub() ? sub()!.name : 'Colar uma busca' }}</span>
+    <span class="t">{{ sub() ? sub()!.name : 'Paste a search' }}</span>
     @if (key()) {
       <kbd>{{ key() }}</kbd>
     }
@@ -8,20 +8,26 @@
 
   <div class="rows">
     @for (r of rows(); track r.id; let i = $index) {
+      @if (!sub() && items()[i]?.mapa && !items()[i - 1]?.mapa) {
+        <p class="parte">Maps</p>
+      }
       <button class="row" [class.on]="sel() === i" (mouseenter)="sel.set(i)" (click)="choose(i)">
-        <span class="num">{{ i + 1 }}</span>
+        <span class="num" [class.sem]="i > 8">{{ i < 9 ? i + 1 : '' }}</span>
         @if (!sub()) {
-          <app-icon [name]="icon(r.name)" [size]="17" [stroke]="1.8" class="ic" />
+          <app-icon [name]="items()[i]?.mapa ? 'map' : icon(r.name)" [size]="17" [stroke]="1.8" class="ic" />
         }
         <span class="name" [class.code]="!!sub()">{{ sub() ? short(r.name) : r.name }}</span>
         @if (!sub() && items()[i]?.variants?.length! > 1) {
           <span class="right">›</span>
         }
+        @if (!sub() && items()[i]?.ativo && items()[i + 1]) {
+          <span class="right">active</span>
+        }
       </button>
     } @empty {
-      <div class="empty">Nenhuma busca marcada. Abra o app, na aba Regex, e clique na estrela das que você usa.</div>
+      <div class="empty">No starred searches. Open the Regex tab in the app and star the ones you use.</div>
     }
   </div>
 
-  <div class="foot"><span>O número escolhe e cola</span><span>Esc fecha</span></div>
+  <div class="foot"><span>The number picks and pastes</span><span>Esc closes</span></div>
 </div>

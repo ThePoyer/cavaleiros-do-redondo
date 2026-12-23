@@ -8,7 +8,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const sec = require('../main/src/app/security.cjs');
 const raiz = path.resolve(import.meta.dirname, '..');
-const rendererDir = 'C:\\App\\resources\\app.asar\\dist\\cavaleiros-do-redondo\\browser';
+const rendererDir = 'C:\\App\\resources\\app.asar\\dist\\poe2-round-radar\\browser';
 const release = { packaged: true, rendererDir };
 
 let erros = 0;
@@ -25,8 +25,8 @@ function teste(nome, fn) {
 
 teste('empacotado: só as páginas do app', () => {
   assert.equal(sec.isAllowedNavigation('cdr://price/index.html#/price', release), true);
-  assert.equal(sec.isAllowedNavigation('file:///C:/App/resources/app.asar/dist/cavaleiros-do-redondo/browser/index.html', release), true);
-  for (const u of ['file:///C:/Windows/win.ini', 'file:///C:/App/resources/app.asar/dist/cavaleiros-do-redondo/browser-mau/x.html', 'http://localhost:4300/', 'data:text/html,x', 'https://www.pathofexile.com/', 'javascript:alert(1)', '']) assert.equal(sec.isAllowedNavigation(u, release), false, u);
+  assert.equal(sec.isAllowedNavigation('file:///C:/App/resources/app.asar/dist/poe2-round-radar/browser/index.html', release), true);
+  for (const u of ['file:///C:/Windows/win.ini', 'file:///C:/App/resources/app.asar/dist/poe2-round-radar/browser-mau/x.html', 'http://localhost:4300/', 'data:text/html,x', 'https://www.pathofexile.com/', 'javascript:alert(1)', '']) assert.equal(sec.isAllowedNavigation(u, release), false, u);
 });
 
 teste('empacotado: nenhuma chave de teste sobrevive', () => {
@@ -75,12 +75,13 @@ teste('não lê memória nem injeta', () => {
   assert.deepEqual(quemUsa(/ReadProcessMemory|WriteProcessMemory|CreateRemoteThread|VirtualAllocEx|SetWindowsHookEx/), []);
 });
 
-teste('a tela só é lida pela tecla do templo, uma vez por tecla, e a imagem não sai da memória', () => {
-  assert.deepEqual(quemUsa(/BitBlt|PrintWindow|desktopCapturer|getDisplayMedia/), ['main/src/templo/templo-janela.cjs']);
-  const s = codigo.find(([f]) => f.endsWith('templo-janela.cjs'))[1];
-  assert.equal([...s.matchAll(/retrato\(\)/g)].length, 2, 'só a função e a chamada dela na tecla');
-  assert.ok(!/node:fs|toPNG|toJPEG|toDataURL|fetch\(|sendCtrlTap|keybd/.test(s), 'guarda, envia ou manda tecla');
-  assert.deepEqual(quemUsa(/templo\.tecla\(/), ['main/src/shortcuts/hotkeys.cjs']);
+teste('a tela só é lida pelas teclas do templo, do ritual e das moedas, uma vez por tecla, e a imagem não sai da memória', () => {
+  assert.deepEqual(quemUsa(/BitBlt|PrintWindow|desktopCapturer|getDisplayMedia/), ['main/src/windowing/foto-do-jogo.cjs']);
+  const quemFotografa = ['main/src/precos/precos-janela.cjs', 'main/src/templo/templo-janela.cjs'];
+  assert.deepEqual(quemUsa(/fotoDoJogo/).sort(), [...quemFotografa, 'main/src/windowing/foto-do-jogo.cjs']);
+  for (const f of quemFotografa) assert.equal([...codigo.find(([g]) => g === f)[1].matchAll(/fotoDoJogo\(\)/g)].length, 1, f + ': uma foto por tecla');
+  for (const [f, s] of codigo.filter(([f]) => /foto-do-jogo|templo-janela|\/precos\//.test(f))) assert.ok(!/node:fs|toPNG|toJPEG|toDataURL|fetch\(|sendCtrlTap|keybd/.test(s), f + ': guarda, envia ou manda tecla');
+  for (const t of [/templo\.tecla\(/, /precos\.tecla\(/]) assert.deepEqual(quemUsa(t), ['main/src/shortcuts/hotkeys.cjs']);
 });
 
 teste('não entra na conta: sem login, sem viagem, sem mensagem, sem socket ao vivo', () => {

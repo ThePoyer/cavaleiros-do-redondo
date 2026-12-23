@@ -8,7 +8,9 @@ const { buscaManual } = require('../main/src/monitor/codigo.cjs');
 const { montarCatalogo, filtrar, montarConsulta, nomeAutomatico, lerNumero, lerConsulta, semTipo, descreverResto, complexidade, LIMITE_SEM_LOGIN, resumoDaBusca, avisoDoMinimo } = await import('../renderer/src/web/monitor/adicionar-item.ts');
 const { CLASS_TO_CATEGORY } = await import('../renderer/src/web/price-check/filters/item-classes.ts');
 
-const dados = JSON.parse(fs.readFileSync(new URL('../.teste/demo/trade-data.json', import.meta.url), 'utf8'));
+const url = new URL('../.teste/demo/trade-data.json', import.meta.url);
+if (!fs.existsSync(url)) { console.log('ok (pulado: sem .teste/demo/trade-data.json nesta máquina)'); process.exit(0); }
+const dados = JSON.parse(fs.readFileSync(url, 'utf8'));
 const cat = montarCatalogo(dados, CLASS_TO_CATEGORY);
 const escolhido = (o, min = null) => ({ ...o, chave: o.rotulo, min });
 const atributo = (texto) => cat.atributos.find((a) => a.rotulo === texto);
@@ -81,6 +83,10 @@ teste('classe vira categoria, unique vira nome, atributo sem mínimo só exige o
 
 teste('número digitado: vírgula, vazio e lixo', () => {
   assert.equal(lerNumero('4,5'), 4.5);
+  assert.equal(lerNumero('1.5'), 1.5, 'ponto é decimal: 1.5 divine nunca vira 15');
+  assert.equal(lerNumero('1,250'), 1250, 'milhar como a tela escreve');
+  assert.equal(lerNumero('1,250.5'), 1250.5);
+  assert.equal(lerNumero('1,25'), 1.25);
   assert.equal(lerNumero(' 30 '), 30);
   assert.equal(lerNumero(''), null);
   assert.equal(lerNumero('abc'), null);
@@ -119,7 +125,7 @@ teste('o que cada busca real vira na caixa, e o que fica no aviso', () => {
   const body = lerConsulta(REAIS['body-es-spirit'], cat);
   assert.deepEqual(body.atributos.map((a) => [a.rotulo, a.min]).sort(), [['# to Spirit', 60], ['+#% total Elemental Resistance', 70], ['Energy Shield', 400]].sort());
   assert.equal(body.atributos.find((a) => a.rotulo === '# to Spirit').ids.length, 6, 'os seis ids do grupo ficam');
-  assert.deepEqual(descreverResto(body.resto, cat), ['raridade rare']);
+  assert.deepEqual(descreverResto(body.resto, cat), ['rarity rare']);
   const amulet = lerConsulta(REAIS['amulet-3ms-spirit'], cat);
   assert.equal(amulet.resto.stats, undefined, 'sobrou filtro no amulet: ' + JSON.stringify(amulet.resto));
 });
@@ -162,7 +168,7 @@ teste('a busca antiga de 16 filtros, aberta e salva, encolhe e mantém o que ele
 teste('a lista embaixo do nome diz o que a busca procura, um por linha, com o mínimo', () => {
   const sceptre = resumoDaBusca(REAIS['sceptre-4ms'], cat).join(', ');
   assert.match(sceptre, /^\+4 to Level of all Minion Skills, .*Skeletal Warrior/, sceptre);
-  assert.deepEqual(resumoDaBusca(REAIS['gloves-es-lightning'], cat), ['Energy Shield 120+', '+30% to Lightning Resistance', 'raridade rare']);
+  assert.deepEqual(resumoDaBusca(REAIS['gloves-es-lightning'], cat), ['Energy Shield 120+', '+30% to Lightning Resistance', 'rarity rare']);
 });
 
 // Charm Slot, medido no site em 16/12: implícito 1 a 2, extra sempre +1, cinto de 3 = os dois juntos (485 à venda).
@@ -182,7 +188,7 @@ teste('charm slot: o certo vem primeiro e destacado, e cada parecido se explica'
 });
 
 teste('charm slot: 1, 2 e 3 viram os mods certos', () => {
-  const stats = (min) => montarConsulta(belt, [escolhido(atributo('# Charm Slots no total'), min)]).query.stats;
+  const stats = (min) => montarConsulta(belt, [escolhido(atributo('# Charm Slots in total'), min)]).query.stats;
   assert.deepEqual(stats(null), [{ type: 'and', filters: [{ id: CINTO, value: { min: 1 } }] }]);
   assert.deepEqual(stats(2), [{ type: 'count', value: { min: 1 }, filters: [{ id: CINTO, value: { min: 2 } }, { id: EXTRA, value: { min: 1 } }] }]);
   assert.deepEqual(stats(3), [{ type: 'and', filters: [{ id: CINTO, value: { min: 2 } }, { id: EXTRA, value: { min: 1 } }] }]);
@@ -190,12 +196,12 @@ teste('charm slot: 1, 2 e 3 viram os mods certos', () => {
 
 teste('charm slot: abrir para editar devolve o total, junto com os outros atributos', () => {
   for (const n of [2, 3]) {
-    const c = montarConsulta(belt, [escolhido(atributo('# Charm Slots no total'), n), escolhido(atributo('# to maximum Life'), 120)]);
+    const c = montarConsulta(belt, [escolhido(atributo('# Charm Slots in total'), n), escolhido(atributo('# to maximum Life'), 120)]);
     const lido = lerConsulta(c, cat);
-    assert.deepEqual(lido.atributos.map((a) => [a.rotulo, a.min]), [['# Charm Slots no total', n], ['# to maximum Life', 120]]);
+    assert.deepEqual(lido.atributos.map((a) => [a.rotulo, a.min]), [['# Charm Slots in total', n], ['# to maximum Life', 120]]);
     assert.deepEqual(lido.resto, {});
     assert.equal(canon(montarConsulta(lido.tipo, lido.atributos, lido.resto)), canon(c));
-    assert.deepEqual(resumoDaBusca(c, cat), [`${n} Charm Slots no total`, '120 to maximum Life'].map((x) => x.replace('120 to', '+120 to')));
+    assert.deepEqual(resumoDaBusca(c, cat), [`${n} Charm Slots in total`, '120 to maximum Life'].map((x) => x.replace('120 to', '+120 to')));
   }
 });
 
@@ -203,7 +209,7 @@ teste('charm slot: a busca de cinto dele (extra com mínimo 2) abre com o aviso 
   const c = { query: { status: { option: 'securable' }, stats: [{ type: 'count', value: { min: 1 }, filters: [{ id: EXTRA, value: { min: 2 } }, { id: 'fractured.stat_554899692', value: { min: 2 } }] }], filters: { type_filters: { filters: { category: { option: 'accessory.belt' } } } } } };
   const [a] = lerConsulta(c, cat).atributos;
   assert.equal(a.rotulo, '# Charm Slot (Global)');
-  assert.match(avisoDoMinimo(a), /até 1/);
+  assert.match(avisoDoMinimo(a), /up to 1/);
   assert.equal(avisoDoMinimo({ ...a, min: 1 }), '');
   assert.equal(avisoDoMinimo({ ...a, min: null }), '');
 });
@@ -219,7 +225,7 @@ teste('o pedido do grupo: Amulet, +2 Melee Skills e nível exigido até 36, e o 
   assert.equal(c.query.filters.type_filters.filters.category.option, 'accessory.amulet');
   const b = buscaManual({ nome: 'Amulet', teto: { valor: 1, moeda: 'divine' }, consulta: c });
   assert.deepEqual(b.consulta.query.filters.req_filters, { filters: { lvl: { max: 36 } } });
-  assert.deepEqual(resumoDaBusca(c, cat), ['+2 to Level of all Melee Skills', 'pede nível até 36']);
+  assert.deepEqual(resumoDaBusca(c, cat), ['+2 to Level of all Melee Skills', 'level req up to 36']);
 });
 
 teste('todos os filtros vão no formato do site e voltam iguais ao abrir para editar', () => {
@@ -234,7 +240,7 @@ teste('todos os filtros vão no formato do site e voltam iguais ao abrir para ed
   assert.deepEqual(lido.filtros, f);
   assert.deepEqual(lido.resto, {}, 'filtro da caixa vazou para o aviso de "também filtra"');
   assert.equal(canon(montarConsulta(lido.tipo, lido.atributos, lido.resto, lido.filtros)), canon(c));
-  assert.deepEqual(descreverFiltros({ ...SEM_FILTROS, corrompido: 'sim' }), ['só corrompido']);
+  assert.deepEqual(descreverFiltros({ ...SEM_FILTROS, corrompido: 'sim' }), ['corrupted only']);
   assert.deepEqual(montarConsulta(tipo, attrs, {}, { ...SEM_FILTROS, corrompido: 'sim' }).query.filters.misc_filters, { filters: { corrupted: { option: 'true' } } });
 });
 

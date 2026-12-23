@@ -3,7 +3,7 @@ import { bridge } from '../background/bridge';
 import type { Achado, AvisoAchado, ResumoMonitor } from '../background/models';
 import { IconComponent } from '../ui/icon.component';
 import { tocarAchado } from './som';
-import { TavolaComponent } from './tavola.component';
+import { RadarComponent } from './radar.component';
 import { faz, frase, preco } from './texto-monitor';
 
 // O cartão aberto vira selo depois disto, para não ficar em cima do jogo. O selo não some até ele olhar.
@@ -15,7 +15,7 @@ const LINHAS = 3;
 // O quadro do lado esquerdo do jogo. Parado, é uma roda e duas linhas, e o mouse passa por ele.
 @Component({
   selector: 'app-monitor-quadro',
-  imports: [TavolaComponent, IconComponent],
+  imports: [RadarComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './monitor-quadro.component.html',
   styleUrl: './monitor-quadro.component.scss',
@@ -48,7 +48,7 @@ export class MonitorQuadroComponent implements AfterViewInit, OnDestroy {
   protected readonly comAchado = computed(() => new Set(this.vivos().map((a) => a.buscaId)));
   protected readonly frase = computed(() => {
     const r = this.resumo();
-    return r ? frase(r, this.agora()) : { titulo: 'Procurando', detalhe: '', tom: 'anda' as const };
+    return r ? frase(r, this.agora()) : { titulo: 'Scanning', detalhe: '', tom: 'anda' as const };
   });
   protected readonly parada = computed(() => this.frase().tom !== 'anda');
   // Só enquanto procura: achado e "mudar de lugar" ficam inteiros mesmo com o mouse em cima.

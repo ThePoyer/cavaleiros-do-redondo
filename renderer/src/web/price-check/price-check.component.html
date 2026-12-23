@@ -1,6 +1,6 @@
 @if (semItem()) {
   <div class="janela aviso" role="status">
-    <p><b>Não vi item nenhum aí.</b> Ponha o mouse em cima de um item do inventário ou do baú e aperte a tecla de novo.</p>
+    <p><b>No item there.</b> Hover an item in your inventory or stash and press the key again.</p>
   </div>
 } @else {
   <div class="janela">
@@ -11,15 +11,15 @@
           <p>
             {{ base() | game }}
             @if (state.item()?.itemLevel; as nivel) {
-              <span class="nivel">nível de item {{ nivel }}</span>
+              <span class="nivel">item level {{ nivel }}</span>
             }
           </p>
         }
       </div>
-      <button class="icon-btn" [class.on]="state.pinned()" (click)="togglePin()" [title]="state.pinned() ? 'Soltar a janela' : 'Deixar a janela aberta enquanto eu jogo'" [attr.aria-label]="state.pinned() ? 'Soltar a janela' : 'Fixar a janela'" [attr.aria-pressed]="state.pinned()">
+      <button class="icon-btn" [class.on]="state.pinned()" (click)="togglePin()" [title]="state.pinned() ? 'Unpin the window' : 'Keep the window open while you play'" [attr.aria-label]="state.pinned() ? 'Unpin the window' : 'Pin the window'" [attr.aria-pressed]="state.pinned()">
         <app-icon name="tachinha" [size]="16" />
       </button>
-      <button class="icon-btn" (click)="close()" title="Fechar (Esc)" aria-label="Fechar"><app-icon name="fechar" [size]="16" /></button>
+      <button class="icon-btn" (click)="close()" title="Close (Esc)" aria-label="Close"><app-icon name="fechar" [size]="16" /></button>
     </header>
 
     <div class="corpo">
@@ -38,7 +38,7 @@
       @if (state.problem(); as problema) {
         <p class="problema">{{ problema }}</p>
       } @else if (!state.plan()) {
-        <p class="problema quieto">Lendo o item…</p>
+        <p class="problema quieto">Reading the item…</p>
       }
     </div>
   </div>

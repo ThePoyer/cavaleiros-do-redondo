@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConfigService } from '../background/config.service';
 import { DataService } from '../background/data.service';
+import type { BuscaMapa } from '../background/models';
 import { I18n } from '../i18n/i18n';
 import { SelectOption } from '../ui/select.component';
 import { MapInfoService, rankOfSkulls, skullsOf } from './map-info.service';
@@ -8,17 +9,10 @@ import { MapModType } from './map-mods-pt';
 
 export type View = 'criteria' | 'search';
 
-export interface SearchOpts {
-  avoid: boolean;
-  avoidSkulls: number;
-  find: boolean;
-  minStars: number;
-  all: boolean;
-}
+export type SearchOpts = BuscaMapa;
 
-export const SEARCH_KEY = 'gde.mapsearch.v2';
-
-const DEFAULT_OPTS: SearchOpts = { avoid: true, avoidSkulls: 3, find: true, minStars: 1, all: false };
+/** Onde as opções da busca ficavam até a 0.2.6: lidas uma vez e apagadas. */
+const SEARCH_KEY = 'gde.mapsearch.v2';
 
 @Injectable()
 export class MapsState {
@@ -101,7 +95,7 @@ export class MapsState {
     if (v > 0 && !this.maps.interest(id)) this.maps.setInterest(id, 1);
   }
 
-  readonly sOpt = signal<SearchOpts>(this.loadOpts());
+  readonly sOpt = computed<SearchOpts>(() => this.cfg.config().mapInfo.busca);
 
   readonly search = computed(() => {
     this.cfg.config();
@@ -110,11 +104,17 @@ export class MapsState {
 
   readonly regexOpen = signal(false);
 
-  private loadOpts(): SearchOpts {
+  patchOpt(p: Partial<SearchOpts>): void {
+    this.cfg.patch('mapInfo', { busca: { ...this.sOpt(), ...p } });
+  }
+
+  constructor() {
     try {
-      return { ...DEFAULT_OPTS, ...(JSON.parse(localStorage.getItem(SEARCH_KEY) ?? '{}') as Partial<SearchOpts>) };
+      const velho = JSON.parse(localStorage.getItem(SEARCH_KEY) ?? 'null') as Partial<SearchOpts> | null;
+      if (velho) this.patchOpt(velho);
+      localStorage.removeItem(SEARCH_KEY);
     } catch {
-      return DEFAULT_OPTS;
+      /* sem opção antiga */
     }
   }
 

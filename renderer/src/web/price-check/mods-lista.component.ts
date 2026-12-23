@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NumFieldComponent } from './filters/num-field.component';
 import type { StatFilter } from './filters/interfaces';
@@ -10,7 +11,7 @@ const ORIGEM: Partial<Record<StatFilter['tag'] | 'corrupted', string>> = { impli
 // Os mods que entram na comparação. Os que mais pesam no preço já vêm marcados; os outros ficam a um clique.
 @Component({
   selector: 'app-mods-lista',
-  imports: [NumFieldComponent],
+  imports: [NgTemplateOutlet, NumFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mods-lista.component.html',
   styleUrl: './mods-lista.component.scss',
@@ -35,23 +36,29 @@ export class ModsListaComponent {
     return [...todos].sort((a, b) => (this.ordem.get(a.key + a.text) ?? 99) - (this.ordem.get(b.key + b.text) ?? 99));
   });
 
-  // De cara, os marcados e mais alguns; o resto abre com um clique.
-  private readonly corte = computed(() => Math.max(4, this.lista().filter((s) => s.enabled).length + 1));
-  protected readonly mostrados = computed(() => (this.state.maisMods() ? this.lista() : this.lista().slice(0, this.corte())));
-  protected readonly guardados = computed(() => Math.max(0, this.lista().length - this.corte()));
-  protected readonly marcados = computed(() => this.lista().filter((s) => s.enabled).length);
-
   /**
-   * As três cores da lista (pedido dele em 21/12): o mod que o item rolou fica na cor normal; o número somado (DPS, defesa,
-   * crit, pseudo) e o que vem da base ou do encaixe (implicit, rune, enchant, skill da base) ganham cor própria.
+   * Três grupos, cada um com cor própria (21/12) e lugar próprio (22/12): o mod que o item rolou fica em cima, sempre todos;
+   * embaixo, o que vem da base ou do encaixe (implicit, rune, enchant, corrupção) e por último o número somado (DPS, defesa,
+   * crit, pseudo). Waystone fica em cima: as propriedades dele são o que se procura.
    */
   protected grupo(s: StatFilter): 'mod' | 'total' | 'base' {
-    if (s.kind !== 'stat' || s.tag === 'pseudo' || s.tag === 'property') return 'total';
-    if (s.tag === 'implicit' || s.tag === 'rune' || s.tag === 'enchant' || s.tag === 'skill') return 'base';
+    if (s.kind === 'prop' || s.tag === 'pseudo' || (s.tag === 'property' && s.kind !== 'map')) return 'total';
+    if (s.tag === 'implicit' || s.tag === 'rune' || s.tag === 'enchant' || s.tag === 'skill' || s.origin === 'corrupted') return 'base';
     return 'mod';
   }
 
-  protected readonly grupos = computed(() => new Set(this.mostrados().map((s) => this.grupo(s))));
+  protected readonly topo = computed(() => this.lista().filter((s) => this.grupo(s) === 'mod'));
+  private readonly baixo = computed(() => [...this.lista().filter((s) => this.grupo(s) === 'base'), ...this.lista().filter((s) => this.grupo(s) === 'total')]);
+  // Sem mod do item (base normal), a parte de baixo já vem aberta: senão a lista ficaria vazia.
+  protected readonly aberto = computed(() => this.state.maisMods() || !this.topo().length);
+  // Fechada, a parte de baixo ainda mostra o que está marcado: filtro ligado nunca fica escondido.
+  protected readonly baixoMostrado = computed(() => (this.aberto() ? this.baixo() : this.baixo().filter((s) => s.enabled)));
+  protected readonly qtdBaixo = computed(() => this.baixo().length);
+  protected readonly nomeBaixo = computed(() => {
+    const g = new Set(this.baixo().map((s) => this.grupo(s)));
+    return g.has('base') && g.has('total') ? 'implicits and totals' : g.has('base') ? 'implicits' : 'totals';
+  });
+  protected readonly grupos = computed(() => new Set([...this.topo(), ...this.baixoMostrado()].map((s) => this.grupo(s))));
 
   protected origem(s: StatFilter): string {
     return s.origin === 'corrupted' ? 'Corrupted' : (ORIGEM[s.origin ?? s.tag] ?? '');

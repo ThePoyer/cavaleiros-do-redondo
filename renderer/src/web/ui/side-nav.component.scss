@@ -5,7 +5,7 @@
   border-right: 1px solid var(--line);
   overflow-x: hidden;
   overflow-y: auto;
-  transition: width 0.18s ease;
+  transition: width 320ms var(--saida);
 }
 
 :host(.one-line) {
@@ -84,8 +84,8 @@
   overflow-wrap: anywhere;
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background 260ms ease,
+    color 260ms ease;
   app-icon {
     flex: none;
     color: var(--muted);

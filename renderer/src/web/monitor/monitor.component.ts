@@ -3,10 +3,10 @@ import { bridge } from '../background/bridge';
 import type { Achado, BuscaMonitor, MoedaTeto, PreviaCodigo, ResumoMonitor } from '../background/models';
 import { IconComponent } from '../ui/icon.component';
 import { SelectComponent } from '../ui/select.component';
-import { resumoDaBusca } from './adicionar-item';
+import { lerNumero, resumoDaBusca } from './adicionar-item';
 import { AdicionarItemComponent, catalogoDoSite } from './adicionar-item.component';
 import { MonitorStore } from './monitor.store';
-import { TavolaComponent } from './tavola.component';
+import { RadarComponent } from './radar.component';
 import { faz, frase, hora, numero, preco } from './texto-monitor';
 
 const MOEDAS = [
@@ -18,7 +18,7 @@ const ACHADOS_DE_CARA = 6;
 
 @Component({
   selector: 'app-monitor',
-  imports: [TavolaComponent, IconComponent, SelectComponent, AdicionarItemComponent],
+  imports: [RadarComponent, IconComponent, SelectComponent, AdicionarItemComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './monitor.component.html',
   styleUrl: './monitor.component.scss',
@@ -87,25 +87,25 @@ export class MonitorComponent {
 
   protected anunciado(a: Achado): string {
     const t = Date.parse(a.desde);
-    return Number.isFinite(t) ? 'anunciado ' + faz(this.store.agora() - t) : '';
+    return Number.isFinite(t) ? 'listed ' + faz(this.store.agora() - t) : '';
   }
 
   protected situacao(a: Achado): string {
-    if (a.saiuEm) return `saiu do teto às ${hora(a.saiuEm)}: vendido ou mais caro`;
-    if (a.encareceu) return 'o vendedor subiu o preço';
+    if (a.saiuEm) return `out of range at ${hora(a.saiuEm)}: sold or pricier`;
+    if (a.encareceu) return 'the seller raised the price';
     return '';
   }
 
   protected resultado(b: BuscaMonitor): string {
-    if (b.problema) return 'O site recusou esta busca: ' + b.problema;
-    if (!b.ultima) return 'Ainda não olhei';
-    if (b.dentro) return `${b.dentro} dentro do teto, a partir de ${preco(b.menor)}`;
-    return b.menor ? `Nada no teto. O mais barato custa ${preco(b.menor)}` : 'Ninguém vendendo';
+    if (b.problema) return 'The site refused this search: ' + b.problema;
+    if (!b.ultima) return 'Not checked yet';
+    if (b.dentro) return `${b.dentro} in range, from ${preco(b.menor)}`;
+    return b.menor ? `Nothing in range. The cheapest costs ${preco(b.menor)}` : 'Nobody selling';
   }
 
   protected mudarTeto(b: BuscaMonitor, ev: Event): void {
     const el = ev.target as HTMLInputElement;
-    const v = Number(el.value.replace(/\./g, '').replace(',', '.'));
+    const v = lerNumero(el.value) ?? 0;
     if (!(v > 0)) {
       el.value = numero(b.teto.valor);
       return;
@@ -154,12 +154,12 @@ export class MonitorComponent {
   }
 
   protected async copiarLista(): Promise<void> {
-    if (await this.store.pedir(bridge.monitor.copiarCodigo())) this.store.avisar('Código da sua lista copiado.');
+    if (await this.store.pedir(bridge.monitor.copiarCodigo())) this.store.avisar('Code for your list copied.');
   }
 
   protected aoAdicionar(e: { resumo: ResumoMonitor; editou: boolean }): void {
     this.r.set(e.resumo);
-    this.store.avisar(e.editou ? 'Busca salva.' : 'Busca posta na mesa. A ronda começa por ela.');
+    this.store.avisar(e.editou ? 'Search saved.' : 'Search added. The radar starts with it.');
   }
 
   protected escolher(id: string): void {
@@ -198,7 +198,7 @@ export class MonitorComponent {
   }
 
   protected tetoDoLink(id: string, patch: { valor?: string; moeda?: string | number }): void {
-    this.tetos.update((t) => ({ ...t, [id]: { valor: patch.valor !== undefined ? Number(patch.valor.replace(',', '.')) || 0 : (t[id]?.valor ?? 0), moeda: (patch.moeda ?? t[id]?.moeda ?? 'divine') as MoedaTeto } }));
+    this.tetos.update((t) => ({ ...t, [id]: { valor: patch.valor !== undefined ? (lerNumero(patch.valor) ?? 0) : (t[id]?.valor ?? 0), moeda: (patch.moeda ?? t[id]?.moeda ?? 'divine') as MoedaTeto } }));
   }
 
   protected async montar(): Promise<void> {

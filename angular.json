@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "cavaleiros-do-redondo": {
+    "poe2-round-radar": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -53,8 +53,8 @@
               }
             ],
             "styles": [
-              "node_modules/@fontsource/grenze/latin-500.css",
-              "node_modules/@fontsource/grenze/latin-600.css",
+              "node_modules/@fontsource/jost/latin-500.css",
+              "node_modules/@fontsource/jost/latin-600.css",
               "node_modules/@fontsource/fira-sans-condensed/latin-400.css",
               "node_modules/@fontsource/fira-sans-condensed/latin-500.css",
               "node_modules/@fontsource/fira-sans-condensed/latin-600.css",
@@ -98,10 +98,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "cavaleiros-do-redondo:build:production"
+              "buildTarget": "poe2-round-radar:build:production"
             },
             "development": {
-              "buildTarget": "cavaleiros-do-redondo:build:development"
+              "buildTarget": "poe2-round-radar:build:development"
             }
           },
           "defaultConfiguration": "development"

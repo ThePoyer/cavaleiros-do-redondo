@@ -1,4 +1,4 @@
-import type { PricePlan, PricePreset, StatFilter } from './interfaces';
+import { type PricePlan, type PricePreset, type StatFilter, ehModDoItem } from './interfaces';
 import { AUG_CLASSES, baseRuneSockets, ilvlCap, ilvlIrrelevant } from './item-classes';
 import { pseudoFilters } from './pseudo/pseudo-mods';
 import { emptyModifierFilter } from './pseudo/empty-modifiers';
@@ -71,6 +71,16 @@ export function applyPreset(item: ParsedItem, plan: PricePlan, stats: StatFilter
   plan.stats = applyAnointRules(item, plan.stats, (text) => data.oilsOf(text));
   // Corruption enhancement is part of the price.
   for (const s of plan.stats) if (s.origin === 'corrupted' && !isWaystone && !s.hidden) s.enabled = true;
+  // Item comum (pedido dele em 22/12): vêm marcados só os prefixos e sufixos, e mais nada. Implícito, runa, enchant, corrupção,
+  // totais e DPS começam desmarcados, para ele marcar se quiser, e a linha que um total somava volta a aparecer.
+  const comum = ['Rare', 'Magic', 'Normal'].includes(rarity) && !isWaystone && !isFlask && !baseMode && !/^(Relics|Tablets|Coins?|Charms)$/.test(item.itemClass);
+  if (comum) {
+    for (const s of plan.stats) {
+      const doItem = ehModDoItem(s);
+      if (doItem) s.hidden = false;
+      if (s.option === undefined) s.enabled = doItem;
+    }
+  }
   // Twice corrupted: the price comes from the item type; no modifier enters by default (can be checked by hand).
   if (item.twiceCorrupted) {
     plan.statsIgnored = true;

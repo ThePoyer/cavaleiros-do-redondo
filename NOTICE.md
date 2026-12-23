@@ -1,6 +1,6 @@
-# Créditos e licenças
+# Credits and licenses
 
-O Cavaleiros do Redondo partiu do [Guia do Exilado](https://github.com/zahduk/guia-do-exilado) (MIT), versão 0.9.3, commit `7a40bd5`. A leitura do item, o price check, o regex, o cliente do site de trade e as janelas sobre o jogo vêm de lá. A licença dele está no arquivo `LICENSE`. O Guia, por sua vez, credita os projetos abaixo.
+PoE2 Round Radar (formerly Cavaleiros do Redondo) started from [Guia do Exilado](https://github.com/zahduk/guia-do-exilado) (MIT), version 0.9.3, commit `7a40bd5`. The item reader, the price check, the regex tools, the trade site client and the windows over the game come from there. The icon matcher and the table of stash tab slots come from version 0.12.2, commit `7d97dab`. Its license is in the `LICENSE` file. The fonts are Jost and Fira Sans Condensed, both under the SIL Open Font License. Guia do Exilado credits the projects below.
 
 - [Exile-UI](https://github.com/Lailloken/Exile-UI)
 - [Exiled Exchange 2](https://github.com/kvan7/Exiled-Exchange-2)
@@ -114,4 +114,4 @@ SOFTWARE.
 
 ---
 
-Path of Exile é marca registrada da Grinding Gear Games. Este projeto não é afiliado, endossado nem patrocinado pela Grinding Gear Games.
+Path of Exile is a trademark of Grinding Gear Games. This project is not affiliated with, endorsed by or sponsored by Grinding Gear Games.
